@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Team — Gestor de Equipe e Tarefas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .kanban-col { min-height: 430px; transition: background-color 0.2s, border-color 0.2s; }
+        .kanban-col.drag-over {
+            background-color: rgba(59, 130, 246, 0.12) !important;
+            border-color: #3b82f6 !important;
+        }
+        .task-card { transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease; }
+        .task-card:hover { transform: translateY(-2px); }
+        .task-card.dragging { opacity: 0.45; transform: rotate(1.5deg); }
+
+        /* Modo Claro */
+        body.light-theme {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+        }
+        body.light-theme header {
+            background-color: rgba(255, 255, 255, 0.94) !important;
+            border-color: #cbd5e1 !important;
+        }
+        body.light-theme .bg-slate-950,
+        body.light-theme .bg-slate-950\/95,
+        body.light-theme .bg-slate-950\/90,
+        body.light-theme .bg-slate-950\/70 {
+            background-color: #f8fafc !important;
+        }
+        body.light-theme .bg-slate-900,
+        body.light-theme .bg-slate-900\/95,
+        body.light-theme .bg-slate-900\/90,
+        body.light-theme .bg-slate-900\/80,
+        body.light-theme .bg-slate-900\/70 {
+            background-color: #ffffff !important;
+        }
+        body.light-theme .bg-slate-800,
+        body.light-theme .bg-slate-800\/80,
+        body.light-theme .bg-slate-800\/70,
+        body.light-theme .bg-slate-800\/60 {
+            background-color: #f1f5f9 !important;
+        }
+        body.light-theme .border-slate-800,
+        body.light-theme .border-slate-700,
+        body.light-theme .border-slate-700\/80 {
+            border-color: #cbd5e1 !important;
+        }
+        body.light-theme .text-white { color: #0f172a !important; }
+        body.light-theme .text-slate-100,
+        body.light-theme .text-slate-200 { color: #1e293b !important; }
+        body.light-theme .text-slate-300 { color: #334155 !important; }
+        body.light-theme .text-slate-400 { color: #64748b !important; }
+        body.light-theme input,
+        body.light-theme select,
+        body.light-theme textarea {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+        body.light-theme .bg-blue-600,
+        body.light-theme .bg-indigo-600,
+        body.light-theme .bg-emerald-600,
+        body.light-theme .bg-rose-600 {
+            color: #ffffff !important;
+        }
+        body.light-theme .bg-blue-600 *,
+        body.light-theme .bg-indigo-600 *,
+        body.light-theme .bg-emerald-600 *,
+        body.light-theme .bg-rose-600 * {
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+    <!-- Cabeçalho Principal -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo Moderna Our Team e Data Atual -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-600/30 ring-1 ring-white/20 shrink-0">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="11" cy="11" r="3.5" fill="currentColor" fill-opacity="0.95"/>
+                        <circle cx="21" cy="11" r="3.5" fill="currentColor" fill-opacity="0.75"/>
+                        <path d="M5.5 23.5C5.5 20.1863 8.18629 17.5 11.5 17.5H13.5C16.8137 17.5 19.5 20.1863 19.5 23.5V24.5H5.5V23.5Z" fill="currentColor"/>
+                        <path d="M18 18.2C19.05 17.75 20.22 17.5 21.45 17.5C24.51 17.5 27 19.99 27 23.05V24.5H21.2V23.3C21.2 21.25 20.02 19.45 18 18.2Z" fill="currentColor" fill-opacity="0.75"/>
+                        <path d="M23.5 5.5L24.4 7.6L26.5 8.5L24.4 9.4L23.5 11.5L22.6 9.4L20.5 8.5L22.6 7.6L23.5 5.5Z" fill="#BAE6FD"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight">
+                            Our Team
+                        </h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-blue-500/15 border border-blue-400/25 text-[10px] font-bold uppercase tracking-wider text-blue-300">
+                            Gestor de Equipe
+                        </span>
+                    </div>
+                    <p id="header-current-date" class="text-[11px] font-medium text-slate-400 capitalize"></p>
+                </div>
+            </div>
+
+            <!-- Controles Globais: Usuário Ativo, Tema, Equipe, Backup e Nova Tarefa -->
+            <div class="flex items-center flex-wrap gap-2">
+                <!-- Perfil Conectado e Botão Sair -->
+                <div class="flex items-center gap-1.5">
+                    <div id="btn-active-session" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-2">
+                        <span id="active-session-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span id="active-session-label">Marcus Macedo</span>
+                    </div>
+                    <button type="button" onclick="openInitialLoginPage()" title="Sair e voltar para a tela de login" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 flex items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Sair</span>
+                    </button>
+                </div>
+
+                <!-- Alternador Modo Claro / Escuro -->
+                <button type="button" onclick="toggleTheme()" id="btn-theme-toggle" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+                    <i id="theme-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span id="theme-label">Modo Claro</span>
+                </button>
+
+                <!-- Botão Equipe -->
+                <button type="button" id="btn-open-team" onclick="openTeamModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-blue-400"></i>
+                    <span>Equipe</span>
+                </button>
+
+                <!-- Exportar / Importar Backup -->
+                <button type="button" onclick="exportBackupJSON()" title="Exportar Backup JSON" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span class="hidden sm:inline">Backup</span>
+                </button>
+
+                <!-- Botão Nova Tarefa (Exclusivo Líderes) -->
+                <button type="button" id="btn-new-task" onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/25 flex items-center gap-1.5 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Nova Tarefa</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+        <!-- Barra de Setores Principais + Aba Líderes & Acessos -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="sector-btn-oficina" onclick="switchSector('oficina')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-blue-600 text-white shadow-md shadow-blue-600/20">
+                    <i data-lucide="wrench" class="w-4 h-4"></i>
+                    <span>Pátio de Oficina</span>
+                    <span id="badge-count-oficina" class="px-2 py-0.5 rounded-full text-[11px] bg-white/20 text-white">0</span>
+                </button>
+
+                <button type="button" id="sector-btn-digital" onclick="switchSector('digital')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition text-slate-300 hover:bg-slate-800">
+                    <i data-lucide="laptop" class="w-4 h-4"></i>
+                    <span>Digital</span>
+                    <span id="badge-count-digital" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-800 text-slate-300">0</span>
+                </button>
+
+                <button type="button" id="sector-btn-access" onclick="openAccessManagementTab()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition text-slate-300 hover:bg-slate-800">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Líderes & Acessos</span>
+                </button>
+            </div>
+
+            <!-- Avatares Rápidos da Equipe do Setor -->
+            <div id="sector-team-strip" class="flex items-center gap-1.5 px-2"></div>
+        </div>
+
+        <!-- Painel de Indicadores (KPIs do Setor) -->
+        <section id="kpi-section" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button type="button" onclick="quickFilterStatus('all')" class="bg-slate-900 border border-slate-800 hover:border-blue-500/50 rounded-2xl p-3.5 text-left transition">
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total no Setor</p>
+                <p id="kpi-total" class="text-2xl font-extrabold text-white mt-1">0</p>
+            </button>
+            <button type="button" onclick="quickFilterStatus('doing')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-3.5 text-left transition">
+                <p class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">Em Andamento</p>
+                <p id="kpi-doing" class="text-2xl font-extrabold text-white mt-1">0</p>
+            </button>
+            <button type="button" onclick="quickFilterStatus('done')" class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-3.5 text-left transition">
+                <p class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">Concluídas</p>
+                <p id="kpi-done" class="text-2xl font-extrabold text-white mt-1">0</p>
+            </button>
+            <button type="button" onclick="quickFilterStatus('not_done')" class="bg-slate-900 border border-slate-800 hover:border-rose-500/50 rounded-2xl p-3.5 text-left transition">
+                <p class="text-[11px] font-semibold text-rose-400 uppercase tracking-wider">Não Realizadas</p>
+                <p id="kpi-not-done" class="text-2xl font-extrabold text-white mt-1">0</p>
+            </button>
+        </section>
+
+        <!-- Barra de Sub-Abas do Setor + Filtros -->
+        <section id="toolbar-section" class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+            <!-- Sub-abas: Kanban, Lista, Metas, Reuniões -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="view-btn-kanban" onclick="setView('kanban')" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-blue-600 text-white transition">
+                    <i data-lucide="kanban" class="w-3.5 h-3.5"></i>
+                    <span>Quadro Kanban</span>
+                </button>
+                <button type="button" id="view-btn-list" onclick="setView('list')" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-300 hover:bg-slate-800 transition">
+                    <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                    <span>Lista / Tabela</span>
+                </button>
+                <button type="button" id="view-btn-goals" onclick="setView('goals')" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-300 hover:bg-slate-800 transition">
+                    <i data-lucide="target" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Metas Mensais</span>
+                </button>
+                <button type="button" id="view-btn-meetings" onclick="setView('meetings')" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-300 hover:bg-slate-800 transition">
+                    <i data-lucide="video" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span>Reuniões</span>
+                    <span id="badge-meetings-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-300">0</span>
+                </button>
+            </div>
+
+            <!-- Filtros de Busca, Responsável e Status -->
+            <div id="filters-bar" class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="filter-search" oninput="renderWorkspace()" placeholder="Buscar tarefa..." class="pl-8 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                </div>
+                <select id="filter-assignee" onchange="renderWorkspace()" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                    <option value="all">Todos Responsáveis</option>
+                </select>
+                <select id="filter-status" onchange="renderWorkspace()" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                    <option value="all">Todos Status</option>
+                    <option value="todo">A Fazer</option>
+                    <option value="doing">Em Andamento</option>
+                    <option value="done">Concluídas</option>
+                    <option value="not_done">Não Realizadas</option>
+                </select>
+                <button type="button" id="btn-reset-filters" onclick="resetFilters()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-semibold hover:bg-rose-500/25 transition">
+                    Limpar
+                </button>
+            </div>
+        </section>
+
+        <!-- Área Dinâmica do Workspace -->
+        <section id="workspace-container" class="min-h-[420px]"></section>
+    </main>
+
+    <!-- Toast de Notificação -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal: Criar / Editar Tarefa -->
+    <div id="task-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="task-modal-title" class="text-base font-bold text-white">Nova Tarefa</h3>
+                <button type="button" onclick="closeTaskModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="task-form" onsubmit="saveTask(event)" class="space-y-3.5">
+                <input type="hidden" id="task-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Título da Tarefa *</label>
+                    <input type="text" id="task-title" required placeholder="Ex: Revisão completa freios Civic" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Setor *</label>
+                        <select id="task-sector" onchange="onTaskModalSectorChange()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+                            <option value="oficina">Pátio de Oficina</option>
+                            <option value="digital">Digital</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Responsável *</label>
+                        <select id="task-assignee" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Prioridade</label>
+                        <select id="task-priority" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+                            <option value="normal">Normal</option>
+                            <option value="high">Alta</option>
+                            <option value="urgent">Urgente</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Status</label>
+                        <select id="task-status" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+                            <option value="todo">A Fazer</option>
+                            <option value="doing">Em Andamento</option>
+                            <option value="done">Concluída</option>
+                            <option value="not_done">Não Realizada</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Prazo</label>
+                        <input type="date" id="task-due" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Detalhes / Observações</label>
+                    <textarea id="task-desc" rows="3" placeholder="Instruções, peças necessárias, link de referência..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                    <button type="button" id="btn-delete-task" onclick="deleteCurrentTask()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold">
+                        Excluir Tarefa
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Cancelar</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg shadow-blue-600/25">Salvar Tarefa</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Justificativa de Tarefa Não Realizada -->
+    <div id="not-done-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-rose-300 flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <span>Registrar Motivo / Imprevisto</span>
+                </h3>
+                <button type="button" onclick="closeNotDoneModal()" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <input type="hidden" id="not-done-task-id">
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Por que esta tarefa não foi realizada?</label>
+                <textarea id="not-done-reason-input" rows="3" placeholder="Ex: Aguardando entrega da peça pelo fornecedor..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-rose-500"></textarea>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeNotDoneModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">Cancelar</button>
+                <button type="button" onclick="confirmNotDone()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Gestão da Equipe (com Upload de Foto da Galeria) -->
+    <div id="team-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-5 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4 text-blue-400"></i>
+                    <span>Cadastro e Gestão da Equipe</span>
+                </h3>
+                <button type="button" onclick="closeTeamModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <form id="member-form" onsubmit="saveMember(event)" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <input type="hidden" id="member-id">
+                <input type="hidden" id="member-photo-data">
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <!-- Prévia da Foto de Perfil -->
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <div id="member-photo-preview" class="w-16 h-16 rounded-full bg-slate-800 border-2 border-dashed border-blue-500/50 flex items-center justify-center overflow-hidden text-slate-400">
+                            <i data-lucide="camera" class="w-6 h-6"></i>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <label for="member-photo-input" class="cursor-pointer px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-[11px] font-semibold text-blue-300 transition">
+                                Escolher Foto
+                            </label>
+                            <button type="button" id="btn-clear-member-photo" onclick="clearMemberPhoto()" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-[11px] font-semibold text-rose-300">
+                                Remover
+                            </button>
+                        </div>
+                        <input type="file" id="member-photo-input" accept="image/*" onchange="handleMemberPhotoUpload(event)" class="hidden">
+                    </div>
+
+                    <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nome *</label>
+                            <input type="text" id="member-name" required placeholder="Nome completo" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Cargo / Função *</label>
+                            <input type="text" id="member-role" required placeholder="Ex: Mecânico / Editor" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Setor *</label>
+                            <select id="member-sector" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                                <option value="oficina">Pátio de Oficina</option>
+                                <option value="digital">Digital</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="resetMemberForm()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Limpar</button>
+                    <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Salvar Colaborador</button>
+                </div>
+            </form>
+
+            <div id="team-list-container" class="max-h-72 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Concluir Reunião & Subir Resumo / PDF -->
+    <div id="meeting-summary-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-emerald-300 flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Concluir Reunião e Adicionar Resumo</span>
+                </h3>
+                <button type="button" onclick="closeMeetingSummaryModal()" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <input type="hidden" id="summary-meeting-id">
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Resumo / Ata Digitada (Opcional)</label>
+                <textarea id="summary-text-input" rows="4" placeholder="Anote os pontos principais, decisões tomadas e próximos passos..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Anexar PDF do Resumo (Opcional — até 3MB)</label>
+                <input type="file" id="summary-pdf-input" accept="application/pdf" onchange="handleMeetingPdfUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600/20 file:text-emerald-300 hover:file:bg-emerald-600/30">
+                <p id="summary-pdf-status" class="text-[11px] text-slate-400 mt-1"></p>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <button type="button" onclick="closeMeetingSummaryModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">Cancelar</button>
+                <button type="button" onclick="saveMeetingSummary()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Salvar e Concluir Reunião</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Link Exclusivo Gerado -->
+    <div id="generated-link-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-blue-500/40 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-blue-300 flex items-center gap-2">
+                    <i data-lucide="link" class="w-4 h-4"></i>
+                    <span>Link de Acesso Gerado</span>
+                </h3>
+                <button type="button" onclick="closeGeneratedLinkModal()" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-slate-300">
+                Envie este link para <strong id="gen-link-user-name" class="text-white"></strong>. Ao abrir, a pessoa informará o <strong>Nome</strong> e o <strong>PIN</strong> cadastrados.
+            </p>
+            <input type="text" id="gen-link-input" readonly class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-blue-300 font-mono">
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="copyGeneratedLink()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Copiar Link</span>
+                </button>
+                <button type="button" onclick="shareGeneratedLink()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-1.5">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                    <span>Compartilhar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Página Inicial de Acesso (Login com Nome e PIN) -->
+    <div id="link-login-screen" class="hidden fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <!-- Efeitos de luz azul de fundo no padrão do sistema -->
+        <div class="pointer-events-none fixed inset-0 overflow-hidden">
+            <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-[540px] h-[540px] rounded-full bg-blue-600/20 blur-[130px]"></div>
+            <div class="absolute -bottom-28 right-1/4 w-[420px] h-[420px] rounded-full bg-sky-500/15 blur-[120px]"></div>
+        </div>
+
+        <div class="relative bg-slate-900/95 backdrop-blur-xl border border-blue-500/25 rounded-3xl max-w-md w-full p-7 sm:p-9 shadow-[0_24px_64px_-12px_rgba(37,99,235,0.28)] space-y-6 my-auto">
+            <!-- Cabeçalho Centralizado com Logo Moderna Our Team -->
+            <div class="flex flex-col items-center text-center space-y-3">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-600/35 ring-4 ring-blue-500/15">
+                    <svg class="w-9 h-9 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="11" cy="11" r="3.5" fill="currentColor" fill-opacity="0.95"/>
+                        <circle cx="21" cy="11" r="3.5" fill="currentColor" fill-opacity="0.75"/>
+                        <path d="M5.5 23.5C5.5 20.1863 8.18629 17.5 11.5 17.5H13.5C16.8137 17.5 19.5 20.1863 19.5 23.5V24.5H5.5V23.5Z" fill="currentColor"/>
+                        <path d="M18 18.2C19.05 17.75 20.22 17.5 21.45 17.5C24.51 17.5 27 19.99 27 23.05V24.5H21.2V23.3C21.2 21.25 20.02 19.45 18 18.2Z" fill="currentColor" fill-opacity="0.75"/>
+                        <path d="M23.5 5.5L24.4 7.6L26.5 8.5L24.4 9.4L23.5 11.5L22.6 9.4L20.5 8.5L22.6 7.6L23.5 5.5Z" fill="#BAE6FD"/>
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-[11px] font-bold uppercase tracking-wider text-blue-300">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-400"></i>
+                        Portal de Acesso
+                    </span>
+                    <h2 class="text-2xl sm:text-[26px] font-extrabold text-white tracking-tight pt-1">Our Team</h2>
+                    <p class="text-xs sm:text-sm font-medium text-slate-400">Gestor de Equipe e Tarefas</p>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-blue-950/40 border border-blue-500/20 text-center text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                Informe seu <strong class="text-blue-300 font-bold">Nome</strong> e o <strong class="text-blue-300 font-bold">PIN de Acesso</strong> cadastrados pelo líder para entrar.
+            </div>
+
+            <form id="login-access-form" action="javascript:void(0)" onsubmit="return window.submitLinkLogin ? window.submitLinkLogin(event) : false;" class="space-y-4">
+                <div class="space-y-1.5 text-center">
+                    <label for="login-name-input" class="block text-xs font-bold uppercase tracking-wider text-blue-200">Seu Nome *</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-blue-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="login-name-input" list="login-accounts-datalist" required autocomplete="off" placeholder="Digite ou selecione seu nome" class="w-full pl-10 pr-10 py-3 text-center text-sm sm:text-base font-semibold tracking-wide bg-slate-950/90 border border-slate-700/90 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 transition">
+                    </div>
+                    <datalist id="login-accounts-datalist"></datalist>
+                </div>
+
+                <div class="space-y-1.5 text-center">
+                    <label for="login-password-input" class="block text-xs font-bold uppercase tracking-wider text-blue-200">PIN de Acesso *</label>
+                    <div class="relative">
+                        <i data-lucide="key-round" class="w-4 h-4 text-blue-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="password" id="login-password-input" required placeholder="••••" class="w-full pl-10 pr-10 py-3 text-center text-base sm:text-lg font-bold tracking-[0.35em] bg-slate-950/90 border border-slate-700/90 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 transition">
+                    </div>
+                    <p id="login-error-msg" class="hidden text-xs text-rose-400 font-semibold pt-1.5">Nome ou PIN incorretos. Verifique com o líder e tente novamente.</p>
+                </div>
+
+                <button type="submit" onclick="if (window.submitLinkLogin) window.submitLinkLogin(event);" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white text-sm sm:text-base font-bold tracking-wide shadow-lg shadow-blue-600/35 hover:shadow-blue-500/45 transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Entrar no Sistema</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEYS = {
+            tasks: 'amp_tasks_v3',
+            members: 'amp_members_v3',
+            goals: 'amp_goals_v3',
+            meetings: 'amp_meetings_v3',
+            accounts: 'our_team_accounts_v4',
+            activeAccount: 'our_team_active_account_v4',
+            theme: 'amp_theme_v3'
+        };
+
+        const DEFAULT_MEMBERS = [
+            { id: 'm1', name: 'Carlos Eduardo', role: 'Chefe de Oficina', sector: 'oficina', color: 'bg-blue-600', photo: '' },
+            { id: 'm2', name: 'Marcos Vinícius', role: 'Mecânico Sênior', sector: 'oficina', color: 'bg-amber-600', photo: '' },
+            { id: 'm3', name: 'Juliana Costa', role: 'Gestora Digital', sector: 'digital', color: 'bg-indigo-600', photo: '' },
+            { id: 'm4', name: 'Rafael Lima', role: 'Social Media & Tráfego', sector: 'digital', color: 'bg-emerald-600', photo: '' }
+        ];
+
+        const DEFAULT_TASKS = [
+            { id: 't1', title: 'Revisão sistema de injeção Hilux', sector: 'oficina', assigneeId: 'm1', priority: 'urgent', status: 'doing', dueDate: new Date().toISOString().split('T')[0], desc: 'Passar scanner e verificar bicos injetores.', notDoneReason: '' },
+            { id: 't2', title: 'Alinhamento e balanceamento Corolla', sector: 'oficina', assigneeId: 'm2', priority: 'normal', status: 'todo', dueDate: new Date().toISOString().split('T')[0], desc: 'Checar cambagem dianteira.', notDoneReason: '' },
+            { id: 't3', title: 'Campanha Reels promoções da semana', sector: 'digital', assigneeId: 'm3', priority: 'high', status: 'doing', dueDate: new Date().toISOString().split('T')[0], desc: 'Editar vídeos gravados no pátio.', notDoneReason: '' },
+            { id: 't4', title: 'Responder leads do WhatsApp Comercial', sector: 'digital', assigneeId: 'm4', priority: 'normal', status: 'done', dueDate: new Date().toISOString().split('T')[0], desc: 'Agendar avaliações para sexta-feira.', notDoneReason: '' }
+        ];
+
+        const DEFAULT_GOALS = {
+            oficina: { target: 85000, achieved: 54000, history: [], customGoals: [{ id: 'g1', title: 'Entregar 45 revisões completas no mês', done: false }] },
+            digital: { target: 40000, achieved: 28500, history: [], customGoals: [{ id: 'g2', title: 'Gerar 120 agendamentos qualificados', done: true }] }
+        };
+
+        const DEFAULT_MEETINGS = [
+            { id: 'mt1', sector: 'oficina', title: 'Alinhamento semanal de entregas do pátio', date: new Date().toISOString().split('T')[0], time: '08:30', hostId: 'm1', link: '', notes: 'Revisar carros em elevador.', status: 'scheduled', summaryText: '', summaryPdfName: '', summaryPdfData: '' },
+            { id: 'mt2', sector: 'digital', title: 'Planejamento de campanhas e criativos', date: new Date().toISOString().split('T')[0], time: '14:00', hostId: 'm3', link: 'https://meet.google.com', notes: 'Definir ofertas do mês.', status: 'scheduled', summaryText: '', summaryPdfName: '', summaryPdfData: '' }
+        ];
+
+        const DEFAULT_ACCOUNTS = [
+            {
+                id: 'acc-leader-1',
+                name: 'Marcus Macedo',
+                roleType: 'leader',
+                memberId: '',
+                pin: '010324',
+                permissions: {
+                    sectors: ['oficina', 'digital'],
+                    views: ['kanban', 'list', 'goals', 'meetings'],
+                    canCreateTasks: true,
+                    canEditTasks: true,
+                    canManageTeam: true,
+                    onlyOwnTasks: false
+                }
+            }
+        ];
+
+        let tasks = [];
+        let members = [];
+        let goals = {};
+        let meetings = [];
+        let accessAccounts = [];
+        let activeAccountId = 'acc-leader-1';
+        let isRestrictedLinkSession = false;
+
+        let currentSector = 'oficina';
+        let currentView = 'kanban';
+        let isAccessTabActive = false;
+        let currentTheme = 'dark';
+        let draggedTaskId = null;
+        let draggedMeetingId = null;
+        let tempMeetingPdf = { name: '', data: '' };
+        let currentGeneratedLinkInfo = { name: '', url: '', roleLabel: '' };
+
+        function loadAllFromStorage() {
+            try {
+                tasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.tasks)) || DEFAULT_TASKS;
+                members = JSON.parse(localStorage.getItem(STORAGE_KEYS.members)) || DEFAULT_MEMBERS;
+                goals = JSON.parse(localStorage.getItem(STORAGE_KEYS.goals)) || DEFAULT_GOALS;
+                meetings = JSON.parse(localStorage.getItem(STORAGE_KEYS.meetings)) || DEFAULT_MEETINGS;
+                accessAccounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.accounts)) || DEFAULT_ACCOUNTS;
+                activeAccountId = localStorage.getItem(STORAGE_KEYS.activeAccount) || accessAccounts[0].id;
+                currentTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'dark';
+            } catch (e) {
+                tasks = [...DEFAULT_TASKS];
+                members = [...DEFAULT_MEMBERS];
+                goals = JSON.parse(JSON.stringify(DEFAULT_GOALS));
+                meetings = [...DEFAULT_MEETINGS];
+                accessAccounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+                activeAccountId = 'acc-leader-1';
+                currentTheme = 'dark';
+            }
+        }
+
+        function saveAllToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+                localStorage.setItem(STORAGE_KEYS.members, JSON.stringify(members));
+                localStorage.setItem(STORAGE_KEYS.goals, JSON.stringify(goals));
+                localStorage.setItem(STORAGE_KEYS.meetings, JSON.stringify(meetings));
+                localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(accessAccounts));
+                localStorage.setItem(STORAGE_KEYS.activeAccount, activeAccountId);
+                localStorage.setItem(STORAGE_KEYS.theme, currentTheme);
+            } catch (e) {
+                showToast('Aviso: Limite de armazenamento local atingido.', 'error');
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-600 text-white border-emerald-400/40'
+                : type === 'error'
+                    ? 'bg-rose-600 text-white border-rose-400/40'
+                    : 'bg-slate-800 text-white border-slate-600';
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-bold flex items-center gap-2 transition-all ${colors}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
+        }
+
+        function copyTextFallback(text, successMsg = 'Copiado!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (e) {
+                showToast('Não foi possível copiar automaticamente.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function updateHeaderDate() {
+            const el = document.getElementById('header-current-date');
+            if (!el) return;
+            const now = new Date();
+            el.textContent = now.toLocaleDateString('pt-BR', {
+                weekday: 'long',
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        function applyTheme() {
+            const isLight = currentTheme === 'light';
+            document.body.classList.toggle('light-theme', isLight);
+            const label = document.getElementById('theme-label');
+            const icon = document.getElementById('theme-icon');
+            if (label) label.textContent = isLight ? 'Modo Escuro' : 'Modo Claro';
+            if (icon) {
+                icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+                icon.className = isLight ? 'w-3.5 h-3.5 text-indigo-500' : 'w-3.5 h-3.5 text-amber-400';
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            saveAllToStorage();
+            applyTheme();
+        }
+
+        function getActiveAccount() {
+            return accessAccounts.find(a => a.id === activeAccountId) || accessAccounts[0];
+        }
+
+        function isCurrentUserLeader() {
+            const acc = getActiveAccount();
+            return acc && acc.roleType === 'leader';
+        }
+
+        function getUserPermissions() {
+            const acc = getActiveAccount();
+            if (!acc || acc.roleType === 'leader') {
+                return {
+                    sectors: ['oficina', 'digital'],
+                    views: ['kanban', 'list', 'goals', 'meetings'],
+                    canCreateTasks: true,
+                    canEditTasks: true,
+                    canManageTeam: true,
+                    onlyOwnTasks: false
+                };
+            }
+            return {
+                sectors: acc.permissions?.sectors?.length ? acc.permissions.sectors : ['oficina'],
+                views: acc.permissions?.views?.length ? acc.permissions.views : ['kanban', 'meetings'],
+                canCreateTasks: false,
+                canEditTasks: true,
+                canManageTeam: Boolean(acc.permissions?.canManageTeam),
+                onlyOwnTasks: Boolean(acc.permissions?.onlyOwnTasks)
+            };
+        }
+
+        function toggleSessionMenu() {
+            const menu = document.getElementById('session-dropdown');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function switchActiveAccount(accId) {
+            activeAccountId = accId;
+            isRestrictedLinkSession = false;
+            isAccessTabActive = false;
+            saveAllToStorage();
+            const menu = document.getElementById('session-dropdown');
+            if (menu) menu.classList.add('hidden');
+            renderApp();
+            const acc = getActiveAccount();
+            if (acc) showToast(`Perfil ativo: ${acc.name}`, 'info');
+        }
+
+        function applyPermissionsUI() {
+            const acc = getActiveAccount();
+            const isLeader = isCurrentUserLeader();
+            const perms = getUserPermissions();
+
+            const sessionDot = document.getElementById('active-session-dot');
+            const sessionLabel = document.getElementById('active-session-label');
+            if (sessionDot) {
+                sessionDot.className = `w-2 h-2 rounded-full ${isLeader ? 'bg-emerald-400' : 'bg-amber-400'}`;
+            }
+            if (sessionLabel) {
+                sessionLabel.textContent = acc ? acc.name : 'Marcus Macedo';
+            }
+
+            // Botão + Nova Tarefa (exclusivo líderes)
+            const btnNewTask = document.getElementById('btn-new-task');
+            if (btnNewTask) btnNewTask.classList.toggle('hidden', !isLeader);
+
+            // Botão Equipe
+            const btnTeam = document.getElementById('btn-open-team');
+            if (btnTeam) btnTeam.classList.toggle('hidden', !perms.canManageTeam);
+
+            // Aba Líderes & Acessos
+            const btnAccessTab = document.getElementById('sector-btn-access');
+            if (btnAccessTab) btnAccessTab.classList.toggle('hidden', !isLeader);
+            if (!isLeader && isAccessTabActive) isAccessTabActive = false;
+
+            // Setores liberados
+            const btnOficina = document.getElementById('sector-btn-oficina');
+            const btnDigital = document.getElementById('sector-btn-digital');
+            if (btnOficina) btnOficina.classList.toggle('hidden', !perms.sectors.includes('oficina'));
+            if (btnDigital) btnDigital.classList.toggle('hidden', !perms.sectors.includes('digital'));
+
+            if (!perms.sectors.includes(currentSector)) {
+                currentSector = perms.sectors[0] || 'oficina';
+            }
+
+            // Sub-abas liberadas
+            ['kanban', 'list', 'goals', 'meetings'].forEach(v => {
+                const el = document.getElementById(`view-btn-${v}`);
+                if (el) el.classList.toggle('hidden', !perms.views.includes(v));
+            });
+            if (!perms.views.includes(currentView)) {
+                currentView = perms.views[0] || 'kanban';
+            }
+        }
+
+        function switchSector(sector) {
+            isAccessTabActive = false;
+            currentSector = sector;
+            renderApp();
+        }
+
+        function openAccessManagementTab() {
+            if (!isCurrentUserLeader()) return;
+            isAccessTabActive = true;
+            renderApp();
+        }
+
+        function setView(view) {
+            isAccessTabActive = false;
+            currentView = view;
+            renderApp();
+        }
+
+        function updateSectorAndViewButtons() {
+            const btnOficina = document.getElementById('sector-btn-oficina');
+            const btnDigital = document.getElementById('sector-btn-digital');
+            const btnAccess = document.getElementById('sector-btn-access');
+
+            const activeCls = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-blue-600 text-white shadow-md shadow-blue-600/20';
+            const inactiveCls = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition text-slate-300 hover:bg-slate-800';
+
+            if (btnOficina) btnOficina.className = (!isAccessTabActive && currentSector === 'oficina') ? activeCls : inactiveCls;
+            if (btnDigital) btnDigital.className = (!isAccessTabActive && currentSector === 'digital') ? activeCls : inactiveCls;
+            if (btnAccess && isCurrentUserLeader()) btnAccess.className = isAccessTabActive ? activeCls : inactiveCls;
+
+            const kpiSec = document.getElementById('kpi-section');
+            const toolSec = document.getElementById('toolbar-section');
+            if (kpiSec) kpiSec.classList.toggle('hidden', isAccessTabActive);
+            if (toolSec) toolSec.classList.toggle('hidden', isAccessTabActive);
+
+            ['kanban', 'list', 'goals', 'meetings'].forEach(v => {
+                const btn = document.getElementById(`view-btn-${v}`);
+                if (!btn) return;
+                const isAct = currentView === v;
+                btn.className = isAct
+                    ? 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-blue-600 text-white transition'
+                    : 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-300 hover:bg-slate-800 transition';
+            });
+
+            const filtersBar = document.getElementById('filters-bar');
+            if (filtersBar) {
+                filtersBar.classList.toggle('hidden', currentView === 'goals' || currentView === 'meetings');
+            }
+        }
+
+        function renderAvatar(member, sizeClass = 'w-7 h-7 text-[11px]') {
+            if (!member) {
+                return `<div class="${sizeClass} rounded-full bg-slate-700 text-slate-200 font-bold flex items-center justify-center shrink-0">?</div>`;
+            }
+            if (member.photo) {
+                return `<img src="${member.photo}" alt="${escapeHTML(member.name)}" class="${sizeClass} rounded-full object-cover border border-white/20 shrink-0">`;
+            }
+            const initials = member.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+            return `<div class="${sizeClass} rounded-full ${member.color || 'bg-blue-600'} text-white font-bold flex items-center justify-center shrink-0">${initials}</div>`;
+        }
+
+        function renderSectorTeamStrip() {
+            const strip = document.getElementById('sector-team-strip');
+            if (!strip) return;
+            if (isAccessTabActive) {
+                strip.innerHTML = '';
+                return;
+            }
+            const sectorMembers = members.filter(m => m.sector === currentSector);
+            strip.innerHTML = sectorMembers.map(m => `
+                <div title="${escapeHTML(m.name)} — ${escapeHTML(m.role)}" class="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/80 rounded-full pr-2.5 pl-1 py-0.5">
+                    ${renderAvatar(m, 'w-6 h-6 text-[10px]')}
+                    <span class="text-[11px] font-semibold text-slate-200 hidden md:inline">${escapeHTML(m.name.split(' ')[0])}</span>
+                </div>
+            `).join('');
+        }
+
+        function getFilteredTasks(sector = currentSector) {
+            const acc = getActiveAccount();
+            const perms = getUserPermissions();
+            const search = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+            const assignee = document.getElementById('filter-assignee')?.value || 'all';
+            const status = document.getElementById('filter-status')?.value || 'all';
+
+            return tasks.filter(t => {
+                if (t.sector !== sector) return false;
+                if (perms.onlyOwnTasks && acc?.memberId && t.assigneeId !== acc.memberId) return false;
+                if (assignee !== 'all' && t.assigneeId !== assignee) return false;
+                if (status !== 'all' && t.status !== status) return false;
+                if (search && !t.title.toLowerCase().includes(search) && !(t.desc || '').toLowerCase().includes(search)) return false;
+                return true;
+            });
+        }
+
+        function updateKPIsAndBadges() {
+            const ofiCount = tasks.filter(t => t.sector === 'oficina' && t.status !== 'done').length;
+            const digCount = tasks.filter(t => t.sector === 'digital' && t.status !== 'done').length;
+            const bOfi = document.getElementById('badge-count-oficina');
+            const bDig = document.getElementById('badge-count-digital');
+            if (bOfi) bOfi.textContent = ofiCount;
+            if (bDig) bDig.textContent = digCount;
+
+            const sectorMeetings = meetings.filter(m => m.sector === currentSector);
+            const bMeet = document.getElementById('badge-meetings-count');
+            if (bMeet) bMeet.textContent = sectorMeetings.length;
+
+            const sectorTasks = getFilteredTasks(currentSector);
+            document.getElementById('kpi-total').textContent = sectorTasks.length;
+            document.getElementById('kpi-doing').textContent = sectorTasks.filter(t => t.status === 'doing').length;
+            document.getElementById('kpi-done').textContent = sectorTasks.filter(t => t.status === 'done').length;
+            document.getElementById('kpi-not-done').textContent = sectorTasks.filter(t => t.status === 'not_done').length;
+
+            const hasFilter = (document.getElementById('filter-search')?.value || '') !== '' ||
+                (document.getElementById('filter-assignee')?.value || 'all') !== 'all' ||
+                (document.getElementById('filter-status')?.value || 'all') !== 'all';
+            const resetBtn = document.getElementById('btn-reset-filters');
+            if (resetBtn) resetBtn.classList.toggle('hidden', !hasFilter);
+        }
+
+        function quickFilterStatus(status) {
+            const sel = document.getElementById('filter-status');
+            if (sel) sel.value = status;
+            if (currentView === 'goals' || currentView === 'meetings') currentView = 'kanban';
+            renderApp();
+        }
+
+        function resetFilters() {
+            const s = document.getElementById('filter-search');
+            const a = document.getElementById('filter-assignee');
+            const st = document.getElementById('filter-status');
+            if (s) s.value = '';
+            if (a) a.value = 'all';
+            if (st) st.value = 'all';
+            renderApp();
+        }
+
+        function populateMemberSelects() {
+            const filterSel = document.getElementById('filter-assignee');
+            if (filterSel) {
+                const prev = filterSel.value;
+                const sectorMembers = members.filter(m => m.sector === currentSector);
+                filterSel.innerHTML = `<option value="all">Todos Responsáveis</option>` +
+                    sectorMembers.map(m => `<option value="${m.id}">${escapeHTML(m.name)}</option>`).join('');
+                if ([...filterSel.options].some(o => o.value === prev)) filterSel.value = prev;
+            }
+        }
+
+        function getPriorityBadge(priority) {
+            if (priority === 'urgent') return '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">Urgente</span>';
+            if (priority === 'high') return '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Alta</span>';
+            return '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Normal</span>';
+        }
+
+        function renderWorkspace() {
+            const container = document.getElementById('workspace-container');
+            if (!container) return;
+
+            if (isAccessTabActive && isCurrentUserLeader()) {
+                renderAccessManagementView(container);
+            } else if (currentView === 'kanban') {
+                renderKanbanView(container);
+            } else if (currentView === 'list') {
+                renderListView(container);
+            } else if (currentView === 'goals') {
+                renderGoalsView(container);
+            } else if (currentView === 'meetings') {
+                renderMeetingsView(container);
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderKanbanView(container) {
+            const filtered = getFilteredTasks(currentSector);
+            const isLeader = isCurrentUserLeader();
+            const columns = [
+                { key: 'todo', title: 'A Fazer', dot: 'bg-slate-400', border: 'border-slate-800' },
+                { key: 'doing', title: 'Em Andamento', dot: 'bg-amber-400', border: 'border-amber-500/30' },
+                { key: 'done', title: 'Concluídas', dot: 'bg-emerald-400', border: 'border-emerald-500/30' },
+                { key: 'not_done', title: 'Não Realizadas', dot: 'bg-rose-400', border: 'border-rose-500/30' }
+            ];
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                    ${columns.map(col => {
+                        const colTasks = filtered.filter(t => t.status === col.key);
+                        return `
+                            <div class="kanban-col bg-slate-900/70 border ${col.border} rounded-2xl p-3 flex flex-col gap-3"
+                                 ondragover="handleDragOver(event)"
+                                 ondragleave="handleDragLeave(event)"
+                                 ondrop="handleDrop(event, '${col.key}')">
+                                <div class="flex items-center justify-between px-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full ${col.dot}"></span>
+                                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">${col.title}</h3>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">${colTasks.length}</span>
+                                </div>
+                                <div class="flex-1 space-y-2.5">
+                                    ${colTasks.length === 0 ? `<div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">Nenhuma tarefa aqui</div>` : colTasks.map(t => {
+                                        const member = members.find(m => m.id === t.assigneeId);
+                                        return `
+                                            <div draggable="true"
+                                                 ondragstart="handleDragStart(event, '${t.id}')"
+                                                 ondragend="handleDragEnd(event)"
+                                                 onclick="openTaskModal('${t.id}')"
+                                                 class="task-card cursor-pointer bg-slate-900 border border-slate-800 hover:border-blue-500/50 rounded-xl p-3.5 shadow-md space-y-2.5">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    ${getPriorityBadge(t.priority)}
+                                                    ${t.dueDate ? `<span class="text-[10px] font-semibold text-slate-400">${t.dueDate.split('-').reverse().join('/')}</span>` : ''}
+                                                </div>
+                                                <h4 class="text-xs sm:text-sm font-bold text-white leading-snug">${escapeHTML(t.title)}</h4>
+                                                ${t.desc ? `<p class="text-[11px] text-slate-400 line-clamp-2">${escapeHTML(t.desc)}</p>` : ''}
+                                                ${t.status === 'not_done' && t.notDoneReason ? `
+                                                    <div class="p-2 rounded-lg bg-rose-500/10 border border-rose-500/25 text-[11px] text-rose-300">
+                                                        <strong>Motivo:</strong> ${escapeHTML(t.notDoneReason)}
+                                                    </div>
+                                                ` : ''}
+                                                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                                                    <div class="flex items-center gap-2 min-w-0">
+                                                        ${renderAvatar(member, 'w-6 h-6 text-[10px]')}
+                                                        <span class="text-[11px] font-semibold text-slate-300 truncate">${escapeHTML(member ? member.name : 'Sem responsável')}</span>
+                                                    </div>
+                                                    <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                                                        ${t.status !== 'done' ? `<button type="button" onclick="quickChangeStatus('${t.id}', 'done')" title="Concluir" class="p-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300"><i data-lucide="check" class="w-3.5 h-3.5"></i></button>` : ''}
+                                                        ${t.status !== 'not_done' ? `<button type="button" onclick="openNotDoneModal('${t.id}')" title="Não Realizada" class="p-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                ${isLeader ? `
+                                    <button type="button" onclick="openTaskModal(null, '${col.key}')" class="w-full py-2 rounded-xl border border-dashed border-slate-700 hover:border-blue-500/60 text-xs font-semibold text-slate-400 hover:text-blue-300 flex items-center justify-center gap-1 transition">
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                        <span>Adicionar cartão</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function handleDragStart(event, taskId) {
+            draggedTaskId = taskId;
+            event.currentTarget.classList.add('dragging');
+        }
+        function handleDragEnd(event) {
+            event.currentTarget.classList.remove('dragging');
+            document.querySelectorAll('.kanban-col').forEach(c => c.classList.remove('drag-over'));
+        }
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('drag-over');
+        }
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove('drag-over');
+        }
+        function handleDrop(event, newStatus) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drag-over');
+            if (!draggedTaskId) return;
+            if (newStatus === 'not_done') {
+                openNotDoneModal(draggedTaskId);
+            } else {
+                quickChangeStatus(draggedTaskId, newStatus);
+            }
+            draggedTaskId = null;
+        }
+
+        function quickChangeStatus(taskId, status) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.status = status;
+            saveAllToStorage();
+            renderApp();
+        }
+
+        function renderListView(container) {
+            const filtered = getFilteredTasks(currentSector);
+            const statusLabels = {
+                todo: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">A Fazer</span>',
+                doing: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">Em Andamento</span>',
+                done: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">Concluída</span>',
+                not_done: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300">Não Realizada</span>'
+            };
+
+            container.innerHTML = `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                <th class="p-3.5">Tarefa</th>
+                                <th class="p-3.5">Responsável</th>
+                                <th class="p-3.5">Prioridade</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5">Prazo</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/80 text-xs">
+                            ${filtered.length === 0 ? `<tr><td colspan="5" class="p-8 text-center text-slate-500">Nenhuma tarefa encontrada.</td></tr>` : filtered.map(t => {
+                                const member = members.find(m => m.id === t.assigneeId);
+                                return `
+                                    <tr onclick="openTaskModal('${t.id}')" class="hover:bg-slate-800/50 cursor-pointer transition">
+                                        <td class="p-3.5 font-bold text-white">${escapeHTML(t.title)}</td>
+                                        <td class="p-3.5">
+                                            <div class="flex items-center gap-2">
+                                                ${renderAvatar(member, 'w-6 h-6 text-[10px]')}
+                                                <span class="text-slate-300">${escapeHTML(member ? member.name : '-')}</span>
+                                            </div>
+                                        </td>
+                                        <td class="p-3.5">${getPriorityBadge(t.priority)}</td>
+                                        <td class="p-3.5">${statusLabels[t.status] || t.status}</td>
+                                        <td class="p-3.5 text-slate-400">${t.dueDate ? t.dueDate.split('-').reverse().join('/') : '-'}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderGoalsView(container) {
+            const sectorData = goals[currentSector] || { target: 50000, achieved: 0, customGoals: [] };
+            const pct = sectorData.target > 0 ? Math.min(100, Math.round((sectorData.achieved / sectorData.target) * 100)) : 0;
+            const sectorTitle = currentSector === 'oficina' ? 'Pátio de Oficina' : 'Digital';
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-400">Meta Financeira Mensal</span>
+                                <h3 class="text-lg font-extrabold text-white">${sectorTitle}</h3>
+                            </div>
+                            <span class="text-2xl font-extrabold text-emerald-400">${pct}%</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-blue-600 to-emerald-400 transition-all" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Meta do Mês (R$)</label>
+                                <input type="number" value="${sectorData.target}" onchange="updateSectorGoalValue('target', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Realizado Atual (R$)</label>
+                                <input type="number" value="${sectorData.achieved}" onchange="updateSectorGoalValue('achieved', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-emerald-400">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h3 class="text-base font-extrabold text-white">Metas Operacionais — ${sectorTitle}</h3>
+                        <form onsubmit="addCustomGoal(event)" class="flex gap-2">
+                            <input type="text" id="new-custom-goal-input" required placeholder="Nova meta operacional..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Adicionar</button>
+                        </form>
+                        <div class="space-y-2">
+                            ${(sectorData.customGoals || []).map(g => `
+                                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                                    <button type="button" onclick="toggleCustomGoal('${g.id}')" class="flex items-center gap-2.5 text-left text-xs font-semibold ${g.done ? 'line-through text-slate-500' : 'text-slate-200'}">
+                                        <i data-lucide="${g.done ? 'check-square' : 'square'}" class="w-4 h-4 ${g.done ? 'text-emerald-400' : 'text-slate-400'}"></i>
+                                        <span>${escapeHTML(g.title)}</span>
+                                    </button>
+                                    <button type="button" onclick="deleteCustomGoal('${g.id}')" class="p-1 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateSectorGoalValue(field, val) {
+            if (!goals[currentSector]) goals[currentSector] = { target: 0, achieved: 0, customGoals: [] };
+            goals[currentSector][field] = Number(val) || 0;
+            saveAllToStorage();
+            renderWorkspace();
+            showToast('Meta atualizada!', 'success');
+        }
+
+        function addCustomGoal(e) {
+            e.preventDefault();
+            const inp = document.getElementById('new-custom-goal-input');
+            if (!inp || !inp.value.trim()) return;
+            goals[currentSector].customGoals.push({ id: 'g-' + Date.now(), title: inp.value.trim(), done: false });
+            inp.value = '';
+            saveAllToStorage();
+            renderWorkspace();
+        }
+
+        function toggleCustomGoal(goalId) {
+            const g = goals[currentSector].customGoals.find(x => x.id === goalId);
+            if (g) g.done = !g.done;
+            saveAllToStorage();
+            renderWorkspace();
+        }
+
+        function deleteCustomGoal(goalId) {
+            goals[currentSector].customGoals = goals[currentSector].customGoals.filter(x => x.id !== goalId);
+            saveAllToStorage();
+            renderWorkspace();
+        }
+
+        // Aba de Reuniões (Quadro Kanban + Link Online + Resumo/PDF + Permissões)
+        function renderMeetingsView(container) {
+            const isLeader = isCurrentUserLeader();
+            const sectorMeetings = meetings.filter(m => m.sector === currentSector);
+            const scheduled = sectorMeetings.filter(m => m.status !== 'completed');
+            const completed = sectorMeetings.filter(m => m.status === 'completed');
+            const sectorMembers = members.filter(m => m.sector === currentSector);
+            const sectorName = currentSector === 'oficina' ? 'Pátio de Oficina' : 'Digital';
+
+            container.innerHTML = `
+                <div class="space-y-5">
+                    ${isLeader ? `
+                        <form onsubmit="addMeeting(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                    <i data-lucide="calendar-plus" class="w-4 h-4 text-sky-400"></i>
+                                    <span>Agendar Nova Reunião — ${sectorName}</span>
+                                </h3>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                                <div class="lg:col-span-2">
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Assunto da Reunião *</label>
+                                    <input type="text" id="meeting-title" required placeholder="Ex: Alinhamento de metas semanais" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Quem vai conduzir *</label>
+                                    <select id="meeting-host" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                        ${sectorMembers.map(m => `<option value="${m.id}">${escapeHTML(m.name)}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Data *</label>
+                                    <input type="date" id="meeting-date" required value="${new Date().toISOString().split('T')[0]}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Horário *</label>
+                                    <input type="time" id="meeting-time" required value="09:00" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Link da Reunião (se for online — opcional)</label>
+                                    <input type="url" id="meeting-link" placeholder="https://meet.google.com/..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <div class="flex-1">
+                                        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Pauta / Observação</label>
+                                        <input type="text" id="meeting-notes" placeholder="Tópicos rápidos..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                    </div>
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white whitespace-nowrap shadow-lg shadow-blue-600/20">
+                                        Agendar Reunião
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    ` : `
+                        <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/25 text-xs text-sky-200 flex items-center gap-2">
+                            <i data-lucide="info" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                            <span>Visualização da agenda de reuniões do setor <strong>${sectorName}</strong>.</span>
+                        </div>
+                    `}
+
+                    <!-- Quadro Kanban de Reuniões -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Coluna: Agendadas -->
+                        <div class="kanban-col bg-slate-900/70 border border-sky-500/30 rounded-2xl p-4 space-y-3"
+                             ondragover="handleDragOver(event)"
+                             ondragleave="handleDragLeave(event)"
+                             ondrop="handleMeetingDrop(event, 'scheduled')">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-white">Agendadas / Próximas</h4>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">${scheduled.length}</span>
+                            </div>
+                            <div class="space-y-3">
+                                ${scheduled.length === 0 ? `<p class="text-xs text-slate-500 text-center py-8 border border-dashed border-slate-800 rounded-xl">Nenhuma reunião agendada.</p>` : scheduled.map(mt => renderMeetingCard(mt, isLeader)).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Coluna: Concluídas -->
+                        <div class="kanban-col bg-slate-900/70 border border-emerald-500/30 rounded-2xl p-4 space-y-3"
+                             ondragover="handleDragOver(event)"
+                             ondragleave="handleDragLeave(event)"
+                             ondrop="handleMeetingDrop(event, 'completed')">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-white">Reuniões Concluídas & Resumos</h4>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">${completed.length}</span>
+                            </div>
+                            <div class="space-y-3">
+                                ${completed.length === 0 ? `<p class="text-xs text-slate-500 text-center py-8 border border-dashed border-slate-800 rounded-xl">Nenhuma reunião concluída ainda.</p>` : completed.map(mt => renderMeetingCard(mt, isLeader)).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMeetingCard(mt, isLeader) {
+            const host = members.find(m => m.id === mt.hostId);
+            const isCompleted = mt.status === 'completed';
+            return `
+                <div draggable="${isLeader ? 'true' : 'false'}"
+                     ondragstart="draggedMeetingId='${mt.id}'"
+                     class="bg-slate-900 border ${isCompleted ? 'border-emerald-500/35' : 'border-slate-800'} rounded-2xl p-4 shadow-md space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${mt.link ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : 'bg-slate-800 text-slate-300'}">
+                                ${mt.link ? 'Online' : 'Presencial'}
+                            </span>
+                            ${isCompleted ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Reunião Concluída</span>' : ''}
+                            <span class="text-[11px] font-semibold text-slate-400">
+                                ${mt.date ? mt.date.split('-').reverse().join('/') : ''} às ${escapeHTML(mt.time)}
+                            </span>
+                        </div>
+                        ${isLeader ? `<button type="button" onclick="deleteMeeting('${mt.id}')" title="Excluir Reunião" class="p-1 text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                    </div>
+
+                    <h4 class="text-sm font-bold text-white">${escapeHTML(mt.title)}</h4>
+                    ${mt.notes ? `<p class="text-xs text-slate-400">${escapeHTML(mt.notes)}</p>` : ''}
+
+                    <!-- Responsável que vai conduzir -->
+                    <div class="flex items-center gap-2 pt-1">
+                        ${renderAvatar(host, 'w-6 h-6 text-[10px]')}
+                        <div class="text-[11px]">
+                            <span class="text-slate-400">Condutor: </span>
+                            <strong class="text-slate-200">${escapeHTML(host ? host.name : 'Não definido')}</strong>
+                        </div>
+                    </div>
+
+                    <!-- Resumo e PDF (se concluída) -->
+                    ${(mt.summaryText || mt.summaryPdfData) ? `
+                        <div class="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/25 space-y-2">
+                            <p class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Resumo da Reunião</p>
+                            ${mt.summaryText ? `<p class="text-xs text-slate-200 whitespace-pre-line">${escapeHTML(mt.summaryText)}</p>` : ''}
+                            ${mt.summaryPdfData ? `
+                                <a href="${mt.summaryPdfData}" download="${escapeHTML(mt.summaryPdfName || 'resumo-reuniao.pdf')}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 text-xs font-bold transition">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                    <span>Abrir PDF (${escapeHTML(mt.summaryPdfName || 'Resumo.pdf')})</span>
+                                </a>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+
+                    <!-- Botões de Ação -->
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+                        ${mt.link ? `
+                            <a href="${escapeHTML(mt.link)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                <span>Abrir Reunião</span>
+                            </a>
+                            <button type="button" onclick="copyTextFallback('${escapeHTML(mt.link)}', 'Link da reunião copiado!')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copiar Link</span>
+                            </button>
+                        ` : ''}
+
+                        <button type="button" onclick="shareMeetingDetails('${mt.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold flex items-center gap-1 transition">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            <span>Compartilhar Reunião</span>
+                        </button>
+
+                        ${isLeader ? `
+                            <button type="button" onclick="openMeetingSummaryModal('${mt.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 ml-auto transition">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                <span>${isCompleted ? 'Editar Resumo' : 'Concluir e Adicionar Resumo'}</span>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function addMeeting(e) {
+            e.preventDefault();
+            if (!isCurrentUserLeader()) return;
+            const title = document.getElementById('meeting-title').value.trim();
+            const hostId = document.getElementById('meeting-host').value;
+            const date = document.getElementById('meeting-date').value;
+            const time = document.getElementById('meeting-time').value;
+            const link = document.getElementById('meeting-link').value.trim();
+            const notes = document.getElementById('meeting-notes').value.trim();
+            if (!title) return;
+
+            meetings.unshift({
+                id: 'mt-' + Date.now(),
+                sector: currentSector,
+                title,
+                hostId,
+                date,
+                time,
+                link,
+                notes,
+                status: 'scheduled',
+                summaryText: '',
+                summaryPdfName: '',
+                summaryPdfData: ''
+            });
+            saveAllToStorage();
+            renderApp();
+            showToast('Reunião agendada com sucesso!', 'success');
+        }
+
+        function deleteMeeting(id) {
+            if (!isCurrentUserLeader()) return;
+            meetings = meetings.filter(m => m.id !== id);
+            saveAllToStorage();
+            renderApp();
+            showToast('Reunião removida.', 'info');
+        }
+
+        function handleMeetingDrop(event, newStatus) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drag-over');
+            if (!isCurrentUserLeader() || !draggedMeetingId) return;
+            if (newStatus === 'completed') {
+                openMeetingSummaryModal(draggedMeetingId);
+            } else {
+                const mt = meetings.find(m => m.id === draggedMeetingId);
+                if (mt) mt.status = 'scheduled';
+                saveAllToStorage();
+                renderApp();
+            }
+            draggedMeetingId = null;
+        }
+
+        function shareMeetingDetails(meetingId) {
+            const mt = meetings.find(m => m.id === meetingId);
+            if (!mt) return;
+            const sectorLabel = mt.sector === 'oficina' ? 'Pátio de Oficina' : 'Digital';
+            const dateBr = mt.date ? mt.date.split('-').reverse().join('/') : '';
+            const text = `📅 Reunião Our Team (${sectorLabel})\nAssunto: ${mt.title}\nData: ${dateBr} às ${mt.time}${mt.link ? `\nLink Online: ${mt.link}` : '\nLocal: Presencial'}`;
+            if (navigator.share) {
+                navigator.share({ title: mt.title, text }).catch(() => {});
+            } else {
+                copyTextFallback(text, 'Detalhes da reunião copiados para compartilhar!');
+            }
+        }
+
+        function openMeetingSummaryModal(meetingId) {
+            const mt = meetings.find(m => m.id === meetingId);
+            if (!mt) return;
+            document.getElementById('summary-meeting-id').value = mt.id;
+            document.getElementById('summary-text-input').value = mt.summaryText || '';
+            tempMeetingPdf = { name: mt.summaryPdfName || '', data: mt.summaryPdfData || '' };
+            document.getElementById('summary-pdf-status').textContent = mt.summaryPdfName ? `PDF anexado: ${mt.summaryPdfName}` : 'Nenhum PDF anexado.';
+            document.getElementById('meeting-summary-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeMeetingSummaryModal() {
+            document.getElementById('meeting-summary-modal').classList.add('hidden');
+        }
+
+        function handleMeetingPdfUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 3 * 1024 * 1024) {
+                showToast('O arquivo PDF deve ter no máximo 3 MB.', 'error');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                tempMeetingPdf = { name: file.name, data: reader.result };
+                document.getElementById('summary-pdf-status').textContent = `PDF pronto: ${file.name}`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveMeetingSummary() {
+            const id = document.getElementById('summary-meeting-id').value;
+            const mt = meetings.find(m => m.id === id);
+            if (!mt) return;
+            mt.status = 'completed';
+            mt.summaryText = document.getElementById('summary-text-input').value.trim();
+            mt.summaryPdfName = tempMeetingPdf.name;
+            mt.summaryPdfData = tempMeetingPdf.data;
+            saveAllToStorage();
+            closeMeetingSummaryModal();
+            renderApp();
+            showToast('Reunião concluída e resumo salvo!', 'success');
+        }
+
+        // Aba Líderes & Acessos
+        function renderAccessManagementView(container) {
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <form onsubmit="saveAccessAccount(event)" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <i data-lucide="user-plus" class="w-4 h-4 text-blue-400"></i>
+                                <span id="access-form-title">Criar Acesso para Líder ou Colaborador</span>
+                            </h3>
+                        </div>
+                        <input type="hidden" id="acc-id">
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Nome de Exibição / Login *</label>
+                            <input type="text" id="acc-name" required placeholder="Ex: João Silva" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Perfil *</label>
+                                <select id="acc-role-type" onchange="toggleCollabPermsBox()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                    <option value="collaborator">Colaborador</option>
+                                    <option value="leader">Líder (Acesso Total)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">PIN de Acesso *</label>
+                                <input type="text" id="acc-pin" required placeholder="Ex: 1234" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Vincular ao Funcionário</label>
+                            <select id="acc-member-id" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                                <option value="">Sem vínculo específico</option>
+                                ${members.map(m => `<option value="${m.id}">${escapeHTML(m.name)} (${m.sector === 'oficina' ? 'Oficina' : 'Digital'})</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div id="collab-perms-box" class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-400">O que aparece para este colaborador:</p>
+
+                            <div class="space-y-1.5">
+                                <p class="text-[11px] font-semibold text-slate-400">Setores Liberados:</p>
+                                <div class="flex flex-wrap gap-3 text-xs">
+                                    <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-sec-oficina" checked class="accent-blue-600"> Pátio de Oficina</label>
+                                    <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-sec-digital" class="accent-blue-600"> Digital</label>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <p class="text-[11px] font-semibold text-slate-400">Abas Visíveis:</p>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-view-kanban" checked class="accent-blue-600"> Quadro Kanban</label>
+                                    <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-view-list" checked class="accent-blue-600"> Lista / Tabela</label>
+                                    <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-view-goals" class="accent-blue-600"> Metas Mensais</label>
+                                    <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-view-meetings" checked class="accent-blue-600"> Reuniões</label>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5 pt-1 border-t border-slate-800 text-xs">
+                                <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-manage-team" class="accent-blue-600"> Pode gerenciar cadastro da equipe</label>
+                                <label class="flex items-center gap-1.5"><input type="checkbox" id="perm-only-own" class="accent-blue-600"> Ver somente suas próprias tarefas</label>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button type="button" onclick="resetAccessForm()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Limpar</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-lg shadow-blue-600/25">
+                                Salvar e Gerar Link
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="lg:col-span-7 space-y-3">
+                        <h3 class="text-sm font-extrabold text-white">Acessos Cadastrados (${accessAccounts.length})</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${accessAccounts.map(acc => {
+                                const isL = acc.roleType === 'leader';
+                                return `
+                                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div>
+                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isL ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300'}">
+                                                    ${isL ? 'Líder' : 'Colaborador'}
+                                                </span>
+                                                <h4 class="text-sm font-bold text-white mt-1">${escapeHTML(acc.name)}</h4>
+                                                <p class="text-[11px] text-slate-400">PIN: <strong class="text-slate-200">${escapeHTML(acc.pin)}</strong></p>
+                                            </div>
+                                            <div class="flex items-center gap-1">
+                                                <button type="button" onclick="openGeneratedLinkModal('${acc.id}')" title="Gerar Link" class="px-2.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 text-blue-300 text-xs font-bold flex items-center gap-1">
+                                                    <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                                                    <span>Link</span>
+                                                </button>
+                                                <button type="button" onclick="editAccessAccount('${acc.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                                ${acc.id !== 'acc-leader-1' ? `<button type="button" onclick="deleteAccessAccount('${acc.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                                            </div>
+                                        </div>
+                                        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+                                            ${isL ? 'Acesso completo a todos os setores, tarefas, metas e reuniões.' : `Setores: ${(acc.permissions?.sectors || []).join(', ')} | Abas: ${(acc.permissions?.views || []).join(', ')}`}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCollabPermsBox() {
+            const role = document.getElementById('acc-role-type')?.value;
+            const box = document.getElementById('collab-perms-box');
+            if (box) box.classList.toggle('hidden', role === 'leader');
+        }
+
+        function saveAccessAccount(e) {
+            e.preventDefault();
+            const id = document.getElementById('acc-id').value;
+            const name = document.getElementById('acc-name').value.trim();
+            const roleType = document.getElementById('acc-role-type').value;
+            const pin = document.getElementById('acc-pin').value.trim();
+            const memberId = document.getElementById('acc-member-id').value;
+            if (!name || !pin) return;
+
+            const sectors = [];
+            if (document.getElementById('perm-sec-oficina')?.checked) sectors.push('oficina');
+            if (document.getElementById('perm-sec-digital')?.checked) sectors.push('digital');
+            if (sectors.length === 0) sectors.push('oficina');
+
+            const views = [];
+            if (document.getElementById('perm-view-kanban')?.checked) views.push('kanban');
+            if (document.getElementById('perm-view-list')?.checked) views.push('list');
+            if (document.getElementById('perm-view-goals')?.checked) views.push('goals');
+            if (document.getElementById('perm-view-meetings')?.checked) views.push('meetings');
+            if (views.length === 0) views.push('kanban');
+
+            const permissions = roleType === 'leader'
+                ? { sectors: ['oficina', 'digital'], views: ['kanban', 'list', 'goals', 'meetings'], canCreateTasks: true, canEditTasks: true, canManageTeam: true, onlyOwnTasks: false }
+                : {
+                    sectors,
+                    views,
+                    canCreateTasks: false,
+                    canEditTasks: true,
+                    canManageTeam: Boolean(document.getElementById('perm-manage-team')?.checked),
+                    onlyOwnTasks: Boolean(document.getElementById('perm-only-own')?.checked)
+                };
+
+            let targetId = id;
+            if (id) {
+                const existing = accessAccounts.find(a => a.id === id);
+                if (existing) {
+                    existing.name = name;
+                    existing.roleType = roleType;
+                    existing.pin = pin;
+                    existing.memberId = memberId;
+                    existing.permissions = permissions;
+                }
+            } else {
+                targetId = 'acc-' + Date.now();
+                accessAccounts.push({ id: targetId, name, roleType, pin, memberId, permissions });
+            }
+
+            saveAllToStorage();
+            resetAccessForm();
+            renderApp();
+            openGeneratedLinkModal(targetId);
+        }
+
+        function editAccessAccount(id) {
+            const acc = accessAccounts.find(a => a.id === id);
+            if (!acc) return;
+            document.getElementById('acc-id').value = acc.id;
+            document.getElementById('acc-name').value = acc.name;
+            document.getElementById('acc-role-type').value = acc.roleType;
+            document.getElementById('acc-pin').value = acc.pin || '';
+            document.getElementById('acc-member-id').value = acc.memberId || '';
+            toggleCollabPermsBox();
+
+            if (acc.roleType !== 'leader') {
+                document.getElementById('perm-sec-oficina').checked = (acc.permissions?.sectors || []).includes('oficina');
+                document.getElementById('perm-sec-digital').checked = (acc.permissions?.sectors || []).includes('digital');
+                document.getElementById('perm-view-kanban').checked = (acc.permissions?.views || []).includes('kanban');
+                document.getElementById('perm-view-list').checked = (acc.permissions?.views || []).includes('list');
+                document.getElementById('perm-view-goals').checked = (acc.permissions?.views || []).includes('goals');
+                document.getElementById('perm-view-meetings').checked = (acc.permissions?.views || []).includes('meetings');
+                document.getElementById('perm-manage-team').checked = Boolean(acc.permissions?.canManageTeam);
+                document.getElementById('perm-only-own').checked = Boolean(acc.permissions?.onlyOwnTasks);
+            }
+        }
+
+        function resetAccessForm() {
+            const f = document.getElementById('acc-id');
+            if (f) f.value = '';
+            const n = document.getElementById('acc-name');
+            if (n) n.value = '';
+            const p = document.getElementById('acc-pin');
+            if (p) p.value = '';
+        }
+
+        function deleteAccessAccount(id) {
+            accessAccounts = accessAccounts.filter(a => a.id !== id);
+            saveAllToStorage();
+            renderApp();
+            showToast('Acesso removido.', 'info');
+        }
+
+        // Modais de Tarefa, Imprevisto e Equipe
+        function openTaskModal(taskId = null, defaultStatus = 'todo') {
+            const isLeader = isCurrentUserLeader();
+            if (!taskId && !isLeader) {
+                showToast('Apenas líderes podem cadastrar novas tarefas.', 'error');
+                return;
+            }
+            const modal = document.getElementById('task-modal');
+            const titleEl = document.getElementById('task-modal-title');
+            const delBtn = document.getElementById('btn-delete-task');
+
+            if (taskId) {
+                const t = tasks.find(x => x.id === taskId);
+                if (!t) return;
+                titleEl.textContent = 'Editar Tarefa';
+                document.getElementById('task-id').value = t.id;
+                document.getElementById('task-title').value = t.title;
+                document.getElementById('task-sector').value = t.sector;
+                onTaskModalSectorChange();
+                document.getElementById('task-assignee').value = t.assigneeId;
+                document.getElementById('task-priority').value = t.priority;
+                document.getElementById('task-status').value = t.status;
+                document.getElementById('task-due').value = t.dueDate || '';
+                document.getElementById('task-desc').value = t.desc || '';
+                delBtn.classList.toggle('hidden', !isLeader);
+            } else {
+                titleEl.textContent = 'Nova Tarefa';
+                document.getElementById('task-id').value = '';
+                document.getElementById('task-title').value = '';
+                document.getElementById('task-sector').value = currentSector;
+                onTaskModalSectorChange();
+                document.getElementById('task-priority').value = 'normal';
+                document.getElementById('task-status').value = defaultStatus;
+                document.getElementById('task-due').value = new Date().toISOString().split('T')[0];
+                document.getElementById('task-desc').value = '';
+                delBtn.classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeTaskModal() {
+            document.getElementById('task-modal').classList.add('hidden');
+        }
+
+        function onTaskModalSectorChange() {
+            const sec = document.getElementById('task-sector').value;
+            const sel = document.getElementById('task-assignee');
+            const list = members.filter(m => m.sector === sec);
+            sel.innerHTML = list.map(m => `<option value="${m.id}">${escapeHTML(m.name)}</option>`).join('');
+        }
+
+        function saveTask(e) {
+            e.preventDefault();
+            const id = document.getElementById('task-id').value;
+            const title = document.getElementById('task-title').value.trim();
+            const sector = document.getElementById('task-sector').value;
+            const assigneeId = document.getElementById('task-assignee').value;
+            const priority = document.getElementById('task-priority').value;
+            const status = document.getElementById('task-status').value;
+            const dueDate = document.getElementById('task-due').value;
+            const desc = document.getElementById('task-desc').value.trim();
+            if (!title) return;
+
+            if (id) {
+                const t = tasks.find(x => x.id === id);
+                if (t) {
+                    Object.assign(t, { title, sector, assigneeId, priority, status, dueDate, desc });
+                }
+            } else {
+                tasks.unshift({ id: 't-' + Date.now(), title, sector, assigneeId, priority, status, dueDate, desc, notDoneReason: '' });
+            }
+            saveAllToStorage();
+            closeTaskModal();
+            renderApp();
+            showToast('Tarefa salva com sucesso!', 'success');
+        }
+
+        function deleteCurrentTask() {
+            const id = document.getElementById('task-id').value;
+            tasks = tasks.filter(t => t.id !== id);
+            saveAllToStorage();
+            closeTaskModal();
+            renderApp();
+            showToast('Tarefa excluída.', 'info');
+        }
+
+        function openNotDoneModal(taskId) {
+            const t = tasks.find(x => x.id === taskId);
+            if (!t) return;
+            document.getElementById('not-done-task-id').value = t.id;
+            document.getElementById('not-done-reason-input').value = t.notDoneReason || '';
+            document.getElementById('not-done-modal').classList.remove('hidden');
+        }
+
+        function closeNotDoneModal() {
+            document.getElementById('not-done-modal').classList.add('hidden');
+        }
+
+        function confirmNotDone() {
+            const id = document.getElementById('not-done-task-id').value;
+            const reason = document.getElementById('not-done-reason-input').value.trim();
+            const t = tasks.find(x => x.id === id);
+            if (t) {
+                t.status = 'not_done';
+                t.notDoneReason = reason || 'Motivo não especificado';
+            }
+            saveAllToStorage();
+            closeNotDoneModal();
+            renderApp();
+            showToast('Tarefa marcada como não realizada.', 'info');
+        }
+
+        function openTeamModal() {
+            resetMemberForm();
+            renderTeamList();
+            document.getElementById('team-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeTeamModal() {
+            document.getElementById('team-modal').classList.add('hidden');
+        }
+
+        function handleMemberPhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const size = 180;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    document.getElementById('member-photo-data').value = dataUrl;
+                    updateMemberPhotoPreview(dataUrl);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearMemberPhoto() {
+            document.getElementById('member-photo-data').value = '';
+            document.getElementById('member-photo-input').value = '';
+            updateMemberPhotoPreview('');
+        }
+
+        function updateMemberPhotoPreview(photoUrl) {
+            const preview = document.getElementById('member-photo-preview');
+            const clearBtn = document.getElementById('btn-clear-member-photo');
+            if (photoUrl) {
+                preview.innerHTML = `<img src="${photoUrl}" class="w-full h-full object-cover">`;
+                clearBtn.classList.remove('hidden');
+            } else {
+                preview.innerHTML = `<i data-lucide="camera" class="w-6 h-6"></i>`;
+                clearBtn.classList.add('hidden');
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        function saveMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('member-id').value;
+            const name = document.getElementById('member-name').value.trim();
+            const role = document.getElementById('member-role').value.trim();
+            const sector = document.getElementById('member-sector').value;
+            const photo = document.getElementById('member-photo-data').value;
+            if (!name || !role) return;
+
+            if (id) {
+                const m = members.find(x => x.id === id);
+                if (m) Object.assign(m, { name, role, sector, photo });
+            } else {
+                members.push({ id: 'm-' + Date.now(), name, role, sector, color: 'bg-blue-600', photo });
+            }
+            saveAllToStorage();
+            resetMemberForm();
+            renderTeamList();
+            renderApp();
+            showToast('Colaborador salvo!', 'success');
+        }
+
+        function editMember(id) {
+            const m = members.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('member-id').value = m.id;
+            document.getElementById('member-name').value = m.name;
+            document.getElementById('member-role').value = m.role;
+            document.getElementById('member-sector').value = m.sector;
+            document.getElementById('member-photo-data').value = m.photo || '';
+            updateMemberPhotoPreview(m.photo || '');
+        }
+
+        function deleteMember(id) {
+            members = members.filter(m => m.id !== id);
+            saveAllToStorage();
+            renderTeamList();
+            renderApp();
+        }
+
+        function resetMemberForm() {
+            document.getElementById('member-id').value = '';
+            document.getElementById('member-name').value = '';
+            document.getElementById('member-role').value = '';
+            clearMemberPhoto();
+        }
+
+        function renderTeamList() {
+            const box = document.getElementById('team-list-container');
+            if (!box) return;
+            box.innerHTML = members.map(m => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <div class="flex items-center gap-3">
+                        ${renderAvatar(m, 'w-9 h-9 text-xs')}
+                        <div>
+                            <p class="text-xs font-bold text-white">${escapeHTML(m.name)}</p>
+                            <p class="text-[11px] text-slate-400">${escapeHTML(m.role)} • ${m.sector === 'oficina' ? 'Pátio de Oficina' : 'Digital'}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="editMember('${m.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button type="button" onclick="deleteMember('${m.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function exportBackupJSON() {
+            const data = JSON.stringify({ tasks, members, goals, meetings, accessAccounts }, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `our-team-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup exportado!', 'success');
+        }
+
+        // Geração de Link Simples e Página Inicial de Login (Nome + PIN)
+        function encodeCompactToken(acc) {
+            const perms = acc.permissions || {};
+            const compact = {
+                i: acc.id,
+                n: acc.name,
+                r: acc.roleType === 'leader' ? 'l' : 'c',
+                m: acc.memberId || '',
+                p: acc.pin || '',
+                s: perms.sectors || ['oficina'],
+                v: perms.views || ['kanban', 'meetings'],
+                t: perms.canManageTeam ? 1 : 0,
+                o: perms.onlyOwnTasks ? 1 : 0
+            };
+            const bytes = new TextEncoder().encode(JSON.stringify(compact));
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeCompactToken(token) {
+            try {
+                let b64 = String(token || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let idx = 0; idx < bin.length; idx++) bytes[idx] = bin.charCodeAt(idx);
+                const data = JSON.parse(new TextDecoder().decode(bytes));
+                if (!data || !data.n) return null;
+
+                const isLeader = data.r === 'l';
+                return {
+                    id: data.i || ('acc-' + Date.now()),
+                    name: data.n,
+                    roleType: isLeader ? 'leader' : 'collaborator',
+                    memberId: data.m || '',
+                    pin: data.p || '',
+                    permissions: isLeader
+                        ? {
+                            sectors: ['oficina', 'digital'],
+                            views: ['kanban', 'list', 'goals', 'meetings'],
+                            canCreateTasks: true,
+                            canEditTasks: true,
+                            canManageTeam: true,
+                            onlyOwnTasks: false
+                        }
+                        : {
+                            sectors: Array.isArray(data.s) ? data.s : ['oficina'],
+                            views: Array.isArray(data.v) ? data.v : ['kanban', 'meetings'],
+                            canCreateTasks: false,
+                            canEditTasks: true,
+                            canManageTeam: Boolean(data.t),
+                            onlyOwnTasks: Boolean(data.o)
+                        }
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function buildAccountAccessUrl(acc) {
+            const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+            const token = encodeCompactToken(acc);
+            return `${cleanUrl}?acesso=${token}`;
+        }
+
+        function openGeneratedLinkModal(accId) {
+            const acc = accessAccounts.find(a => a.id === accId);
+            if (!acc) return;
+            const url = buildAccountAccessUrl(acc);
+            currentGeneratedLinkInfo = {
+                name: acc.name,
+                url,
+                roleLabel: acc.roleType === 'leader' ? 'Líder' : 'Colaborador'
+            };
+            document.getElementById('gen-link-user-name').textContent = acc.name;
+            document.getElementById('gen-link-input').value = url;
+            document.getElementById('generated-link-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeGeneratedLinkModal() {
+            document.getElementById('generated-link-modal').classList.add('hidden');
+        }
+
+        function copyGeneratedLink() {
+            if (!currentGeneratedLinkInfo.url) return;
+            copyTextFallback(currentGeneratedLinkInfo.url, 'Link de acesso copiado!');
+        }
+
+        function shareGeneratedLink() {
+            if (!currentGeneratedLinkInfo.url) return;
+            const text = `Olá ${currentGeneratedLinkInfo.name}! Acesse o Our Team — Gestor de Equipe e Tarefas pelo link abaixo e informe seu Nome e PIN:\n${currentGeneratedLinkInfo.url}`;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Acesso — Our Team',
+                    text,
+                    url: currentGeneratedLinkInfo.url
+                }).catch(() => {});
+            } else {
+                copyTextFallback(text, 'Mensagem com link copiada para enviar!');
+            }
+        }
+
+        function populateLoginDatalist() {
+            const dl = document.getElementById('login-accounts-datalist');
+            if (dl) {
+                dl.innerHTML = '';
+            }
+        }
+
+        function openInitialLoginPage(prefillName = '') {
+            populateLoginDatalist();
+            document.getElementById('login-name-input').value = prefillName;
+            document.getElementById('login-password-input').value = '';
+            document.getElementById('login-error-msg').classList.add('hidden');
+            document.getElementById('link-login-screen').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function checkIncomingAccessLink() {
+            const searchParams = new URLSearchParams(window.location.search || '');
+            let token = searchParams.get('acesso') || '';
+
+            if (!token && window.location.hash && window.location.hash.includes('acesso=')) {
+                token = decodeURIComponent(window.location.hash.split('acesso=')[1].split('&')[0]);
+            }
+
+            if (!token) return false;
+
+            const decoded = decodeCompactToken(token);
+            if (!decoded) {
+                openInitialLoginPage('');
+                return true;
+            }
+
+            let localAcc = accessAccounts.find(a => a.id === decoded.id || a.name.toLowerCase() === decoded.name.toLowerCase());
+            if (!localAcc) {
+                accessAccounts.push(decoded);
+                localAcc = decoded;
+            } else {
+                localAcc.name = decoded.name;
+                localAcc.roleType = decoded.roleType;
+                localAcc.memberId = decoded.memberId;
+                localAcc.pin = decoded.pin;
+                localAcc.permissions = decoded.permissions;
+            }
+            saveAllToStorage();
+
+            openInitialLoginPage(localAcc.name);
+            return true;
+        }
+
+        function submitLinkLogin(event) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const nameInput = document.getElementById('login-name-input');
+            const passInput = document.getElementById('login-password-input');
+            const errorMsg = document.getElementById('login-error-msg');
+            if (!nameInput || !passInput) return false;
+
+            const typedName = nameInput.value.trim().toLowerCase();
+            const typedPin = passInput.value.trim();
+
+            const matchedAccount = accessAccounts.find(acc => {
+                const nameMatch = acc.name.trim().toLowerCase() === typedName;
+                const pinMatch = String(acc.pin || '').trim() === typedPin;
+                return nameMatch && pinMatch;
+            });
+
+            if (!matchedAccount) {
+                if (errorMsg) errorMsg.classList.remove('hidden');
+                return false;
+            }
+
+            activeAccountId = matchedAccount.id;
+            isRestrictedLinkSession = matchedAccount.roleType !== 'leader';
+            isAccessTabActive = false;
+            saveAllToStorage();
+
+            const loginScreen = document.getElementById('link-login-screen');
+            if (loginScreen) loginScreen.classList.add('hidden');
+            renderApp();
+            showToast(`Bem-vindo(a), ${matchedAccount.name}!`, 'success');
+            return false;
+        }
+
+        window.submitLinkLogin = submitLinkLogin;
+        window.openInitialLoginPage = openInitialLoginPage;
+
+        function renderApp() {
+            applyPermissionsUI();
+            updateSectorAndViewButtons();
+            renderSectorTeamStrip();
+            populateMemberSelects();
+            updateKPIsAndBadges();
+            renderWorkspace();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAllFromStorage();
+            applyTheme();
+            updateHeaderDate();
+            renderApp();
+
+            const openedFromLink = checkIncomingAccessLink();
+            if (!openedFromLink) {
+                openInitialLoginPage('');
+            }
+            setTimeout(() => {
+                const nameEl = document.getElementById('login-name-input');
+                const passEl = document.getElementById('login-password-input');
+                if (nameEl && !nameEl.value) nameEl.focus();
+                else if (passEl) passEl.focus();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
