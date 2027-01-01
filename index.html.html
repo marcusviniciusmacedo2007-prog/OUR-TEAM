@@ -85,6 +85,7 @@
                         <span id="active-account-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">Líder: Marcus Macedo</span>
                     </div>
                     <p class="text-[11px] text-slate-400 hidden sm:block">Gestor de Equipe, Metas & Alta Performance</p>
+                    <span id="cloud-status" class="text-[10px] text-slate-400">Desconectado</span>
                 </div>
             </div>
 
@@ -394,7 +395,7 @@
                 <div>
                     <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-blue-300 bg-blue-500/15 border border-blue-400/30 px-3 py-1 rounded-full mb-2">Our Team • Acesso Restrito</span>
                     <h2 class="text-2xl font-extrabold text-white tracking-tight">Bem-vindo ao Sistema</h2>
-                    <p id="link-login-subtitle" class="text-xs text-slate-300 mt-1">Digite seu Nome e PIN de Acesso cadastrado pelo líder</p>
+                    <p id="link-login-subtitle" class="text-xs text-slate-300 mt-1">Digite seu nome e a senha cadastrada pelo líder.</p>
                 </div>
             </div>
 
@@ -410,10 +411,10 @@
                 </div>
 
                 <div class="text-center">
-                    <label for="login-password-input" class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1.5">PIN de Acesso</label>
+                    <label for="login-password-input" class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1.5">Senha de acesso</label>
                     <div class="relative">
                         <i data-lucide="lock" class="w-4 h-4 text-blue-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="password" id="login-password-input" required autocomplete="off" placeholder="••••••"
+                        <input type="password" id="login-password-input" required autocomplete="current-password" placeholder="••••••"
                             class="w-full pl-10 pr-11 py-3 text-sm font-bold text-center tracking-widest rounded-2xl border focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <button type="button" onclick="toggleLoginPinVisibility()" title="Mostrar ou ocultar PIN"
                             class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-blue-300 hover:text-white hover:bg-blue-500/20 transition">
@@ -429,14 +430,37 @@
                     <span>Entrar no Sistema</span>
                 </button>
             </form>
+            <button type="button" onclick="openSetup()" class="w-full mt-4 text-xs text-blue-300 underline">Primeira configuração (somente administrador)</button>
+        </div>
+    </div>
+
+    <div id="setup-screen" class="fixed inset-0 z-[99] hidden bg-black/90 flex items-center justify-center p-4">
+        <form onsubmit="submitSetup(event)" class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl p-5 space-y-4">
+            <h2 class="font-bold text-white">Importar backup e iniciar a base compartilhada</h2>
+            <p class="text-sm text-slate-300">Use o backup JSON do computador principal. Os nomes e perfis serão mantidos. As senhas antigas não serão importadas; redefina as senhas dos outros acessos na aba Líderes &amp; Acessos.</p>
+            <label class="block text-xs text-slate-300">Backup antigo (.json)<input type="file" id="setup-file" accept=".json,application/json" class="block mt-1 w-full text-sm" onchange="pickSetupFile(event)"></label>
+            <p id="setup-source" class="text-xs text-amber-300">Selecione o backup exportado pelo sistema anterior.</p>
+            <button type="button" onclick="useLocalBackup()" class="text-xs text-blue-300 underline">Usar dados antigos salvos neste navegador</button>
+            <label class="block text-xs text-slate-300">Código de implantação (secret OUR_TEAM_SETUP_CODE)<input id="setup-code" type="password" required minlength="24" autocomplete="off" class="block mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 p-2"></label>
+            <label class="block text-xs text-slate-300">Nova senha de Marcus Macedo (mínimo 12 caracteres)<input id="setup-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" class="block mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 p-2"></label>
+            <div id="setup-error" class="text-xs text-rose-300"></div>
+            <div class="flex gap-2"><button type="button" onclick="closeSetup()" class="flex-1 bg-slate-800 rounded-xl p-2 text-sm">Cancelar</button><button id="setup-submit" class="flex-1 bg-blue-600 rounded-xl p-2 text-sm font-bold">Importar e entrar</button></div>
+        </form>
+    </div>
+    <div id="sync-overlay" class="fixed inset-0 z-[95] hidden bg-black/70 flex items-center justify-center p-4" role="alertdialog" aria-modal="true">
+        <div class="bg-slate-900 border border-slate-700 p-5 rounded-2xl w-full max-w-md space-y-3">
+            <h2 class="font-bold text-white">Sincronização</h2>
+            <p id="sync-message" class="text-sm text-slate-300">Salvando na nuvem...</p>
+            <div id="sync-actions" class="hidden flex gap-2 flex-wrap">
+                <button type="button" onclick="sendPendingSave()" class="px-3 py-2 bg-blue-600 rounded-xl text-xs font-bold">Tentar novamente</button>
+                <button type="button" onclick="discardPendingSave()" class="px-3 py-2 bg-slate-800 rounded-xl text-xs">Descartar alteração pendente e atualizar</button>
+            </div>
         </div>
     </div>
 
     <script>
         // ==================== ESTADO E DADOS INICIAIS ====================
         const STORAGE_KEY = 'our_team_system_v1';
-        const CLOUD_CHANNEL_ID = 'our_team_marcus_macedo_live_v1';
-        const CLOUD_BLOB_REGISTRY_KEY = 'our_team_cloud_blob_id_v1';
         const CALENDAR_NOTIFICATION_KEY = 'our_team_calendar_notifications_v1';
 
         function calendarISODate(year, month, day) {
@@ -448,119 +472,7 @@
             return calendarISODate(now.getFullYear(), now.getMonth(), now.getDate());
         }
 
-        const defaultCompanies = [
-            { id: 'oficina', name: 'Pátio de Oficina', icon: 'wrench' },
-            { id: 'digital', name: 'Digital', icon: 'laptop' }
-        ];
-
-        const defaultMembers = [
-            {
-                id: 'm1',
-                name: 'Marcus Macedo',
-                role: 'Líder Geral',
-                sector: 'oficina',
-                photo: '',
-                individualGoal: { targetValue: 60000, achievedValue: 42000, targetTasks: 20, focusNote: 'Liderança e fechamento de revisões premium', beatenHistory: [] }
-            },
-            {
-                id: 'm2',
-                name: 'Carlos Silva',
-                role: 'Mecânico Chefe',
-                sector: 'oficina',
-                photo: '',
-                individualGoal: { targetValue: 35000, achievedValue: 28500, targetTasks: 15, focusNote: 'Zero retrabalho nas entregas do pátio', beatenHistory: [] }
-            },
-            {
-                id: 'm3',
-                name: 'Rafael Costa',
-                role: 'Especialista Diagnóstico',
-                sector: 'oficina',
-                photo: '',
-                individualGoal: { targetValue: 30000, achievedValue: 19000, targetTasks: 12, focusNote: 'Agilizar laudos de injeção eletrônica', beatenHistory: [] }
-            },
-            {
-                id: 'm4',
-                name: 'Ana Paula',
-                role: 'Gestora de Tráfego',
-                sector: 'digital',
-                photo: '',
-                individualGoal: { targetValue: 45000, achievedValue: 46500, targetTasks: 18, focusNote: 'Escalar campanhas de agendamento no WhatsApp', beatenHistory: [{ id: 'igh1', title: 'Meta Individual R$ 45.000', targetValue: 45000, achievedValue: 46500, date: getTodayISO() }] }
-            },
-            {
-                id: 'm5',
-                name: 'Lucas Mendes',
-                role: 'Designer & Social Media',
-                sector: 'digital',
-                photo: '',
-                individualGoal: { targetValue: 25000, achievedValue: 18000, targetTasks: 16, focusNote: 'Criativos de alta conversão e Reels semanais', beatenHistory: [] }
-            }
-        ];
-
-        const defaultTasks = [
-            { id: 't1', title: 'Revisão completa Corolla 2022', desc: 'Troca de óleo, filtros, pastilhas e alinhamento.', sector: 'oficina', assigneeId: 'm2', priority: 'high', status: 'doing', dueDate: getTodayISO(), incident: '' },
-            { id: 't2', title: 'Diagnóstico falha injeção Jeep Compass', desc: 'Passar scanner e verificar bicos injetores.', sector: 'oficina', assigneeId: 'm3', priority: 'high', status: 'todo', dueDate: getTodayISO(), incident: '' },
-            { id: 't3', title: 'Entrega Hilux - Suspensão dianteira', desc: 'Finalizado e testado na pista.', sector: 'oficina', assigneeId: 'm2', priority: 'medium', status: 'done', dueDate: getTodayISO(), incident: '' },
-            { id: 't4', title: 'Subir campanha Meta Ads Revisão Preventiva', desc: 'Público local raio 15km com oferta de check-up.', sector: 'digital', assigneeId: 'm4', priority: 'high', status: 'done', dueDate: getTodayISO(), incident: '' },
-            { id: 't5', title: 'Editar 3 Reels bastidores do pátio', desc: 'Vídeos curtos mostrando qualidade técnica.', sector: 'digital', assigneeId: 'm5', priority: 'medium', status: 'doing', dueDate: getTodayISO(), incident: '' }
-        ];
-
-        const defaultGoals = {
-            oficina: { target: 80000, achieved: 54000, history: [], customGoals: [] },
-            digital: { target: 60000, achieved: 46500, history: [], customGoals: [] }
-        };
-
-        const defaultMeetings = [
-            {
-                id: 'meet1',
-                title: 'Alinhamento Semanal Pátio & Digital',
-                date: getTodayISO(),
-                time: '08:30',
-                sector: 'oficina',
-                link: 'https://meet.google.com',
-                notes: 'Revisar metas da semana, gargalos de peças e campanhas ativas.',
-                status: 'scheduled',
-                summary: '',
-                pdfName: '',
-                pdfData: ''
-            }
-        ];
-
-        const defaultCalendarEvents = [
-            {
-                id: 'cal1',
-                title: 'Treinamento de Atendimento e Conversão',
-                type: 'training',
-                date: getTodayISO(),
-                time: '14:00',
-                sector: 'all',
-                link: '',
-                notes: 'Participação obrigatória de toda a equipe para alinhamento de padrões.'
-            }
-        ];
-
-        const defaultAccounts = [
-            {
-                id: 'acc-marcus',
-                name: 'Marcus Macedo',
-                pin: '010324',
-                roleType: 'leader',
-                memberId: 'm1',
-                permissions: {
-                    views: ['kanban', 'list', 'goals', 'meetings', 'calendar', 'reports', 'access'],
-                    canCreateTasks: true,
-                    canManageTeam: true,
-                    onlyOwnTasks: false
-                }
-            }
-        ];
-
-        let companies = JSON.parse(JSON.stringify(defaultCompanies));
-        let members = JSON.parse(JSON.stringify(defaultMembers));
-        let tasks = JSON.parse(JSON.stringify(defaultTasks));
-        let goals = JSON.parse(JSON.stringify(defaultGoals));
-        let meetings = JSON.parse(JSON.stringify(defaultMeetings));
-        let calendarEvents = JSON.parse(JSON.stringify(defaultCalendarEvents));
-        let accounts = JSON.parse(JSON.stringify(defaultAccounts));
+        let companies = [], members = [], tasks = [], goals = {}, meetings = [], calendarEvents = [], accounts = [];
 
         let currentSector = 'oficina';
         let currentView = 'kanban';
@@ -568,9 +480,12 @@
         let assigneeFilter = 'all';
         let searchFilter = '';
         let pendingMemberPhoto = '';
-        let pendingAccessConfig = null;
-        let cloudBlobId = localStorage.getItem(CLOUD_BLOB_REGISTRY_KEY) || '';
-        let lastSyncTimestamp = 0;
+        const CLOUD_URL = 'https://ouzooicvjczwgcncizfm.supabase.co/functions/v1/our-team-sync';
+        const CLOUD_KEY = 'sb_publishable_MYFPYRXlQaZfkyIxj0PPMg_RdIm8nwS';
+        const DATA_COLLECTIONS = ['companies','members','tasks','goals','meetings','calendarEvents','accounts'];
+        let authToken = '', cloudVersion = 0, baseSnapshot = null, pendingSave = null;
+        let pulling = false, sending = false, generation = 0, setupBackup = null;
+        let syncStatus = 'Desconectado';
 
         let calendarYear = new Date().getFullYear();
         let calendarMonth = new Date().getMonth();
@@ -602,6 +517,13 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function safeLink(value){
+            try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:'#';}catch{return '#';}
+        }
+        function safePhoto(value){
+            return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(value||'')?value:safeLink(value);
+        }
+        function jsArg(value){return escapeHTML(JSON.stringify(String(value??'')));}
         function formatCurrencyBRL(value) {
             const num = Number(value) || 0;
             return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -711,7 +633,7 @@
             const initialGoal = parseFloat(document.getElementById('new-company-goal').value || '50000') || 50000;
             if (!name) return;
 
-            const slug = normalizeText(name).replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4);
+            const slug = normalizeText(name).replace(/[^a-z0-9]+/g, '_') + '_' + crypto.randomUUID().slice(0,8);
             companies.push({ id: slug, name, icon });
             goals[slug] = { target: initialGoal, achieved: 0, history: [], customGoals: [] };
             currentSector = slug;
@@ -720,35 +642,12 @@
             closeCompanyModal();
             applyAccountPermissionsToUI();
             renderApp();
-            showToast(`Empresa "${name}" adicionada ao ecossistema!`, 'success');
         }
 
         function populateCompanySelects(selectId, selectedVal = '') {
             const sel = document.getElementById(selectId);
             if (!sel) return;
             sel.innerHTML = companies.map(c => `<option value="${c.id}" ${c.id === selectedVal ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('');
-        }
-
-        function ensureMasterLeaderExists() {
-            const idx = accounts.findIndex(a => normalizeText(a.name) === 'marcus macedo' || a.id === 'acc-marcus');
-            const master = {
-                id: 'acc-marcus',
-                name: 'Marcus Macedo',
-                pin: '010324',
-                roleType: 'leader',
-                memberId: 'm1',
-                permissions: {
-                    views: ['kanban', 'list', 'goals', 'meetings', 'calendar', 'reports', 'access'],
-                    canCreateTasks: true,
-                    canManageTeam: true,
-                    onlyOwnTasks: false
-                }
-            };
-            if (idx === -1) {
-                accounts.unshift(master);
-            } else {
-                accounts[idx] = { ...accounts[idx], ...master };
-            }
         }
 
         function ensureMemberGoalStructure(member) {
@@ -761,136 +660,187 @@
             return member.individualGoal;
         }
 
-        // ==================== ARMAZENAMENTO LOCAL + NUVEM AUTOMÁTICA ====================
+        // ==================== SINCRONIZAÇÃO COM SUPABASE ====================
         function getSnapshotObject() {
-            return {
-                companies,
-                members,
-                tasks,
-                goals,
-                meetings,
-                calendarEvents,
-                accounts,
-                updatedAt: Date.now()
-            };
+            return { companies, members, tasks, goals, meetings, calendarEvents, accounts };
         }
-
+        function copyData(x) { return JSON.parse(JSON.stringify(x)); }
+        function canonical(x) {
+            if (Array.isArray(x)) return x.map(canonical);
+            if (x && typeof x === 'object') return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])]));
+            return x;
+        }
+        function eqData(a,b) { return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b)); }
         function applySnapshotObject(data) {
-            if (!data || typeof data !== 'object') return false;
-            if (Array.isArray(data.companies) && data.companies.length > 0) companies = data.companies;
-            if (Array.isArray(data.members) && data.members.length > 0) members = data.members;
-            if (Array.isArray(data.tasks)) tasks = data.tasks;
-            if (data.goals && typeof data.goals === 'object') goals = data.goals;
-            if (Array.isArray(data.meetings)) meetings = data.meetings;
-            if (Array.isArray(data.calendarEvents)) calendarEvents = data.calendarEvents;
-            if (Array.isArray(data.accounts) && data.accounts.length > 0) accounts = data.accounts;
-            companies.forEach(c => {
-                if (!goals[c.id]) goals[c.id] = { target: 50000, achieved: 0, history: [], customGoals: [] };
-            });
-            ensureMasterLeaderExists();
+            if (!data || !DATA_COLLECTIONS.every(k => k==='goals' ? data[k] && typeof data[k]==='object' && !Array.isArray(data[k]) : Array.isArray(data[k]))) return false;
+            ({companies,members,tasks,goals,meetings,calendarEvents,accounts}=copyData(data));
+            companies.forEach(c=>{if(!goals[c.id])goals[c.id]={target:0,achieved:0,history:[],customGoals:[]};});
             members.forEach(ensureMemberGoalStructure);
-            if (data.updatedAt) lastSyncTimestamp = Math.max(lastSyncTimestamp, Number(data.updatedAt));
+            if(!companies.some(c=>c.id===currentSector))currentSector=companies[0]?.id||'oficina';
             return true;
         }
-
-        function loadFromLocalStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    applySnapshotObject(JSON.parse(raw));
-                }
-            } catch (e) {}
-            ensureMasterLeaderExists();
-            members.forEach(ensureMemberGoalStructure);
+        function setCloudStatus(text) {
+            syncStatus=text;
+            const el=document.getElementById('cloud-status');
+            if(el){el.textContent=text;el.className='text-[10px] '+(text==='Sincronizado'?'text-emerald-400':'text-amber-300');}
         }
-
-        function saveAllToStorage(skipCloud = false) {
-            ensureMasterLeaderExists();
-            const snap = getSnapshotObject();
-            lastSyncTimestamp = snap.updatedAt;
+        async function cloudCall(action, payload={}) {
+            let res, data;
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
-            } catch (e) {}
-            if (!skipCloud) {
-                pushSnapshotToCloud(snap);
+                res=await fetch(CLOUD_URL,{method:'POST',headers:{apikey:CLOUD_KEY,'Content-Type':'application/json'},body:JSON.stringify({action,token:authToken,...payload}),signal:AbortSignal.timeout(20000)});
+                data=await res.json();
+            } catch(err) { throw Object.assign(new Error('Não foi possível conectar à nuvem. Verifique sua internet e a configuração do Supabase.'),{status:0}); }
+            if(!res.ok)throw Object.assign(new Error(data.error||data.message||('Erro '+res.status)),{status:res.status});
+            return data;
+        }
+        function acceptCloud(result) {
+            if(result.token)authToken=result.token;
+            if(result.accountId)activeAccountId=result.accountId;
+            if(result.data){
+                if(!applySnapshotObject(result.data))throw new Error('Resposta inválida do banco.');
+                baseSnapshot=copyData(getSnapshotObject());
             }
+            cloudVersion=result.version;
+            generation++;
+            setCloudStatus('Sincronizado');
         }
-
-        async function pushSnapshotToCloud(snap) {
-            try {
-                if (!cloudBlobId) {
-                    const res = await fetch('https://jsonblob.com/api/jsonBlob', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify(snap)
-                    });
-                    const loc = res.headers.get('Location') || res.headers.get('X-jsonblob');
-                    if (loc) {
-                        cloudBlobId = loc.split('/').pop();
-                        localStorage.setItem(CLOUD_BLOB_REGISTRY_KEY, cloudBlobId);
-                    }
-                } else {
-                    await fetch(`https://jsonblob.com/api/jsonBlob/${cloudBlobId}`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify(snap)
-                    });
+        function diffData(before, after) {
+            const ops=[];
+            for(const k of DATA_COLLECTIONS){
+                const a=k==='goals'?new Map(Object.entries(before[k])):new Map(before[k].map(x=>[x.id,x]));
+                const b=k==='goals'?new Map(Object.entries(after[k])):new Map(after[k].map(x=>[x.id,x]));
+                for(const id of new Set([...a.keys(),...b.keys()])){
+                    const old=a.get(id)??null,next=b.get(id)??null;
+                    if(!eqData(old,next))ops.push({k,id,before:old,after:next});
                 }
-                if (cloudBlobId) {
-                    fetch(`https://ntfy.sh/${CLOUD_CHANNEL_ID}`, {
-                        method: 'POST',
-                        body: JSON.stringify({ blobId: cloudBlobId, updatedAt: snap.updatedAt })
-                    }).catch(() => {});
-                }
-            } catch (e) {}
+            }
+            return ops;
         }
-
-        async function pullLatestFromCloud(forceRender = false) {
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 3500);
-                const res = await fetch(`https://ntfy.sh/${CLOUD_CHANNEL_ID}/json?poll=1&since=12h`, { signal: controller.signal });
-                clearTimeout(timer);
-                if (res.ok) {
-                    const text = await res.text();
-                    const lines = text.trim().split('\n').filter(Boolean);
-                    for (let i = lines.length - 1; i >= 0; i--) {
-                        try {
-                            const evt = JSON.parse(lines[i]);
-                            if (evt.message) {
-                                const payload = JSON.parse(evt.message);
-                                if (payload.blobId && (!cloudBlobId || payload.updatedAt >= lastSyncTimestamp)) {
-                                    cloudBlobId = payload.blobId;
-                                    localStorage.setItem(CLOUD_BLOB_REGISTRY_KEY, cloudBlobId);
-                                    break;
-                                }
-                            }
-                        } catch (err) {}
-                    }
-                }
-                if (cloudBlobId) {
-                    const controller2 = new AbortController();
-                    const timer2 = setTimeout(() => controller2.abort(), 3500);
-                    const blobRes = await fetch(`https://jsonblob.com/api/jsonBlob/${cloudBlobId}`, { signal: controller2.signal });
-                    clearTimeout(timer2);
-                    if (blobRes.ok) {
-                        const remoteData = await blobRes.json();
-                        if (remoteData && Number(remoteData.updatedAt || 0) > lastSyncTimestamp) {
-                            applySnapshotObject(remoteData);
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
-                            if (forceRender) {
-                                applyAccountPermissionsToUI();
-                                renderApp();
-                            }
-                        }
-                    }
-                }
-            } catch (e) {}
+        function syncOverlay(message, failed=false) {
+            document.getElementById('sync-message').textContent=message;
+            document.getElementById('sync-actions').classList.toggle('hidden',!failed);
+            document.getElementById('sync-overlay').classList.remove('hidden');
+        }
+        function hideSyncOverlay(){document.getElementById('sync-overlay').classList.add('hidden');}
+        function refreshApp(){
+            if(!authToken)return;
+            applyAccountPermissionsToUI();
+            renderApp();
+            if(!document.getElementById('team-modal').classList.contains('hidden'))renderTeamListInModal();
+        }
+        function saveAllToStorage() {
+            if(!authToken||!baseSnapshot||pendingSave)return;
+            const ops=diffData(baseSnapshot,copyData(getSnapshotObject()));
+            if(!ops.length)return;
+            pendingSave={action:'patch',mutationId:crypto.randomUUID(),ops};
+            void sendPendingSave();
+        }
+        async function sendPendingSave() {
+            if(!pendingSave||sending)return;
+            sending=true;
+            const pending=pendingSave;
+            generation++;
+            setCloudStatus('Salvando...');
+            syncOverlay('Aguardando confirmação do Supabase...');
+            try{
+                const {action,...payload}=pending;
+                const result=await cloudCall(action,payload);
+                acceptCloud(result);
+                pendingSave=null;
+                hideSyncOverlay();
+                refreshApp();
+                showToast('Alteração salva na nuvem.', 'success');
+            }catch(err){
+                setCloudStatus('Alteração não confirmada');
+                syncOverlay(err.message+' A alteração ainda não foi confirmada. Tente novamente ou descarte e confira a versão do banco.',true);
+            }finally{sending=false;}
+        }
+        async function discardPendingSave() {
+            if(sending||!pendingSave)return;
+            if(!confirm('Descartar a alteração pendente? Se ela já chegou ao banco, será exibida na versão atual.'))return;
+            sending=true;
+            try{
+                const result=await cloudCall('get',{version:-1});
+                acceptCloud(result);
+                pendingSave=null;
+                hideSyncOverlay();
+                refreshApp();
+            }catch(err){
+                if(err.status===401){pendingSave=null;sending=false;hideSyncOverlay();openInitialLoginPage();showToast('Entre novamente e confira os dados.','error');}
+                else syncOverlay(err.message,true);
+            }finally{sending=false;}
+        }
+        function editingNow(){
+            return ['task-modal','team-modal','backup-modal','company-modal','calendar-event-modal'].some(id=>!document.getElementById(id)?.classList.contains('hidden'))
+                || (document.activeElement?.matches('input,textarea,select') && document.getElementById('app-content').contains(document.activeElement))
+                || !!document.querySelector('#app-content [data-draft="true"]');
+        }
+        async function pullLatestFromCloud(){
+            if(!authToken||pendingSave||sending||pulling||document.hidden||editingNow())return;
+            pulling=true;
+            const gen=generation;
+            try{
+                const result=await cloudCall('get',{version:cloudVersion});
+                if(gen!==generation||pendingSave||editingNow())return;
+                if(result.data){acceptCloud(result);refreshApp();}
+                else setCloudStatus('Sincronizado');
+            }catch(err){
+                if(gen!==generation)return;
+                if(err.status===401){openInitialLoginPage();showToast(err.message,'error');}
+                else setCloudStatus('Sem conexão — tentando novamente');
+            }finally{pulling=false;}
+        }
+        function openSetup(){
+            setupBackup=null;
+            document.getElementById('setup-screen').classList.remove('hidden');
+            document.getElementById('setup-error').textContent='';
+            document.getElementById('setup-source').textContent='Selecione o backup exportado pelo sistema anterior.';
+        }
+        function closeSetup(){if(document.getElementById('setup-submit').disabled)return;setupBackup=null;document.getElementById('setup-screen').classList.add('hidden');document.getElementById('setup-code').value='';document.getElementById('setup-password').value='';document.getElementById('setup-file').value='';}
+        async function pickSetupFile(event){
+            setupBackup=null;
+            try{
+                const file=event.target.files[0];
+                if(file){setupBackup=JSON.parse(await file.text());document.getElementById('setup-source').textContent='Arquivo selecionado: '+file.name;}
+            }catch{document.getElementById('setup-source').textContent='Backup inválido.';}
+        }
+        function useLocalBackup(){
+            try{
+                const raw=localStorage.getItem(STORAGE_KEY);
+                if(!raw)throw Error();
+                setupBackup=JSON.parse(raw);
+                document.getElementById('setup-source').textContent='Dados antigos deste navegador selecionados.';
+            }catch{setupBackup=null;document.getElementById('setup-source').textContent='Nenhum dado antigo encontrado aqui. Selecione o backup JSON.';}
+        }
+        async function submitSetup(event){
+            event.preventDefault();
+            const btn=document.getElementById('setup-submit'),err=document.getElementById('setup-error');
+            if(!setupBackup){err.textContent='Selecione seu backup antes de continuar.';return;}
+            btn.disabled=true;err.textContent='';
+            try{
+                const data=copyData(setupBackup);
+                // Os PINs antigos nunca são enviados ao novo banco.
+                if(Array.isArray(data.accounts))data.accounts=data.accounts.map(({pin,hash,salt,...a})=>a);
+                const result=await cloudCall('setup',{setupCode:document.getElementById('setup-code').value,password:document.getElementById('setup-password').value,data});
+                acceptCloud(result);
+                btn.disabled=false;closeSetup();
+                finishLogin();
+            }catch(e){err.textContent=e.message;}finally{btn.disabled=false;}
+        }
+        function finishLogin(){
+            document.getElementById('login-password-input').value='';
+            document.getElementById('link-login-screen').classList.add('hidden');
+            const linked=getCollaboratorLinkedMember(getActiveAccount());
+            if(linked?.sector)currentSector=linked.sector;
+            currentView='kanban';
+            refreshApp();
+            checkUpcomingCalendarNotifications();
+            showToast('Bem-vindo(a), '+getActiveAccount().name+'!', 'success');
         }
 
         // ==================== LOGIN E PERMISSÕES ====================
         function getActiveAccount() {
-            return accounts.find(a => a.id === activeAccountId) || accounts[0];
+            return accounts.find(a => a.id === activeAccountId) || {id:'',name:'',roleType:'guest',permissions:{}};
         }
 
         function isLeaderAccount() {
@@ -920,74 +870,29 @@
         };
 
         window.openInitialLoginPage = function () {
-            const screen = document.getElementById('link-login-screen');
-            const nameInput = document.getElementById('login-name-input');
-            const pinInput = document.getElementById('login-password-input');
-            const errBox = document.getElementById('login-error-msg');
-            if (nameInput) nameInput.value = '';
-            if (pinInput) {
-                pinInput.value = '';
-                pinInput.type = 'password';
-            }
-            if (errBox) errBox.classList.add('hidden');
-            if (screen) screen.classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
-            setTimeout(() => nameInput?.focus(), 50);
+            if(sending||pendingSave){showToast('Confirme ou descarte a alteração pendente primeiro.','error');return;}
+            generation++;
+            authToken='';cloudVersion=0;baseSnapshot=null;
+            companies=[];members=[];tasks=[];goals={};meetings=[];calendarEvents=[];accounts=[];
+            setCloudStatus('Desconectado');
+            document.getElementById('app-content').innerHTML='';
+            document.getElementById('login-name-input').value='';
+            document.getElementById('login-password-input').value='';
+            document.getElementById('login-error-msg').classList.add('hidden');
+            document.getElementById('link-login-screen').classList.remove('hidden');
         };
-
-        window.submitLinkLogin = async function (event) {
-            if (event) event.preventDefault();
-            ensureMasterLeaderExists();
-            const nameVal = document.getElementById('login-name-input')?.value || '';
-            const pinVal = String(document.getElementById('login-password-input')?.value || '').trim();
-            const errBox = document.getElementById('login-error-msg');
-            const btn = document.getElementById('btn-submit-login');
-
-            if (btn) btn.disabled = true;
-            try {
-                await pullLatestFromCloud(false);
-            } catch (e) {}
-            if (btn) btn.disabled = false;
-
-            ensureMasterLeaderExists();
-            const normInputName = normalizeText(nameVal);
-            let matched = accounts.find(a => normalizeText(a.name) === normInputName && String(a.pin).trim() === pinVal);
-
-            if (!matched && pendingAccessConfig) {
-                if (normalizeText(pendingAccessConfig.name) === normInputName && String(pendingAccessConfig.pin).trim() === pinVal) {
-                    const existing = accounts.find(a => normalizeText(a.name) === normInputName);
-                    if (existing) {
-                        Object.assign(existing, pendingAccessConfig);
-                        matched = existing;
-                    } else {
-                        accounts.push(pendingAccessConfig);
-                        matched = pendingAccessConfig;
-                    }
-                    saveAllToStorage();
-                }
-            }
-
-            if (!matched) {
-                if (errBox) {
-                    errBox.textContent = 'Nome ou PIN incorretos. Confira os dados e tente novamente.';
-                    errBox.classList.remove('hidden');
-                }
-                return false;
-            }
-
-            if (errBox) errBox.classList.add('hidden');
-            activeAccountId = matched.id;
-            document.getElementById('link-login-screen')?.classList.add('hidden');
-
-            const linked = getCollaboratorLinkedMember(matched);
-            if (linked && linked.sector) {
-                currentSector = linked.sector;
-            }
-            currentView = 'kanban';
-            applyAccountPermissionsToUI();
-            renderApp();
-            checkUpcomingCalendarNotifications();
-            showToast(`Bem-vindo(a), ${matched.name}!`, 'success');
+        window.submitLinkLogin = async function(event) {
+            event?.preventDefault();
+            const name=document.getElementById('login-name-input').value.trim();
+            const pin=document.getElementById('login-password-input').value;
+            const errBox=document.getElementById('login-error-msg'),btn=document.getElementById('btn-submit-login');
+            btn.disabled=true;
+            try{
+                const result=await cloudCall('login',{name,pin});
+                acceptCloud(result);
+                errBox.classList.add('hidden');finishLogin();
+            }catch(err){errBox.textContent=err.message;errBox.classList.remove('hidden');}
+            finally{btn.disabled=false;}
             return false;
         };
 
@@ -1080,7 +985,7 @@
                 return `<div class="${sizeClass} rounded-full bg-slate-800 text-slate-400 flex items-center justify-center font-bold shrink-0">?</div>`;
             }
             if (member.photo) {
-                return `<img src="${member.photo}" alt="${escapeHTML(member.name)}" class="${sizeClass} rounded-full object-cover border border-slate-700 shrink-0">`;
+                return `<img src="${escapeHTML(safePhoto(member.photo))}" alt="${escapeHTML(member.name)}" class="${sizeClass} rounded-full object-cover border border-slate-700 shrink-0">`;
             }
             const initials = member.name.split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase();
             return `<div class="${sizeClass} rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold shrink-0">${initials}</div>`;
@@ -1287,7 +1192,7 @@
             t.status = newStatus;
             saveAllToStorage();
             renderApp();
-            showToast('Status da tarefa atualizado!', 'success');
+            
         }
 
         function deleteTask(taskId) {
@@ -1295,7 +1200,6 @@
             tasks = tasks.filter(t => t.id !== taskId);
             saveAllToStorage();
             renderApp();
-            showToast('Tarefa removida.', 'info');
         }
 
         // ==================== VISÃO LISTA / TABELA ====================
@@ -1635,16 +1539,16 @@
                 const alreadyLogged = g.history.some(h => h.target === g.target && h.date === today);
                 if (!alreadyLogged) {
                     g.history.unshift({
-                        id: 'gh-' + Date.now(),
+                        id: 'gh-' + crypto.randomUUID(),
                         title: `Meta Empresa (${getCompanyName(currentSector)})`,
                         target: g.target,
                         achieved: g.achieved,
                         date: today
                     });
                 }
-                showToast('META BATIDA! Não tire o pé agora — pressão máxima!', 'success');
+                
             } else {
-                showToast('Meta do setor atualizada!', 'success');
+                
             }
             saveAllToStorage();
             renderApp();
@@ -1656,7 +1560,7 @@
             const today = getTodayISO();
             if (!g.history.some(h => h.target === g.target && h.date === today)) {
                 g.history.unshift({
-                    id: 'gh-' + Date.now(),
+                    id: 'gh-' + crypto.randomUUID(),
                     title: `Meta Setor Conquistada`,
                     target: g.target,
                     achieved: g.achieved,
@@ -1667,7 +1571,6 @@
             g.target = nextTarget;
             saveAllToStorage();
             renderApp();
-            showToast(`Pressão máxima! Nova meta escalonada para ${formatCurrencyBRL(nextTarget)}!`, 'success');
         }
 
         function saveMemberIndividualGoal(memberId) {
@@ -1690,16 +1593,14 @@
                 const exists = ig.beatenHistory.some(h => h.targetValue === ig.targetValue && h.date === today);
                 if (!exists) {
                     ig.beatenHistory.unshift({
-                        id: 'igh-' + Date.now(),
+                        id: 'igh-' + crypto.randomUUID(),
                         title: `Meta Individual (${formatCurrencyBRL(ig.targetValue)})`,
                         targetValue: ig.targetValue,
                         achievedValue: ig.achievedValue,
                         date: today
                     });
                 }
-                showToast(`Meta individual de ${m.name} batida! Pressão máxima!`, 'success');
             } else {
-                showToast(`Meta individual de ${m.name} atualizada!`, 'success');
             }
             saveAllToStorage();
             renderApp();
@@ -1713,7 +1614,7 @@
             const today = getTodayISO();
             if (!ig.beatenHistory.some(h => h.targetValue === ig.targetValue && h.date === today)) {
                 ig.beatenHistory.unshift({
-                    id: 'igh-' + Date.now(),
+                    id: 'igh-' + crypto.randomUUID(),
                     title: `Meta Individual (${formatCurrencyBRL(ig.targetValue)})`,
                     targetValue: ig.targetValue,
                     achievedValue: ig.achievedValue,
@@ -1723,7 +1624,6 @@
             ig.targetValue = Math.round(Math.max(ig.targetValue, ig.achievedValue) * 1.2);
             saveAllToStorage();
             renderApp();
-            showToast(`Nova meta individual de ${m.name}: ${formatCurrencyBRL(ig.targetValue)}!`, 'success');
         }
 
         // ==================== REUNIÕES ====================
@@ -1785,8 +1685,8 @@
                     ${m.notes ? `<p class="text-[11px] text-slate-300">${escapeHTML(m.notes)}</p>` : ''}
                     ${m.summary ? `<div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-200"><strong>Resumo:</strong> ${escapeHTML(m.summary)}</div>` : ''}
                     <div class="flex flex-wrap items-center gap-2 pt-1">
-                        ${m.link ? `<a href="${escapeHTML(m.link)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">Abrir Sala</a>` : ''}
-                        <button type="button" onclick="copyTextFallback('Reunião: ${escapeHTML(m.title)} - ${formatDateBR(m.date)} às ${escapeHTML(m.time)} ${m.link ? '- Link: ' + escapeHTML(m.link) : ''}', 'Convite copiado!')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-semibold">Compartilhar</button>
+                        ${m.link ? `<a href="${escapeHTML(safeLink(m.link))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">Abrir Sala</a>` : ''}
+                        <button type="button" onclick="copyTextFallback(${jsArg(`Reunião: ${m.title} - ${formatDateBR(m.date)} às ${m.time} ${m.link ? '- Link: ' + m.link : ''}`)}, 'Convite copiado!')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-semibold">Compartilhar</button>
                         ${m.status !== 'completed' && isLeader ? `<button type="button" onclick="completeMeeting('${m.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">Concluir</button>` : ''}
                     </div>
                 </div>
@@ -1797,7 +1697,7 @@
             e.preventDefault();
             if (!isLeaderAccount()) return;
             meetings.unshift({
-                id: 'meet-' + Date.now(),
+                id: 'meet-' + crypto.randomUUID(),
                 title: document.getElementById('meet-title').value.trim(),
                 date: document.getElementById('meet-date').value,
                 time: document.getElementById('meet-time').value,
@@ -1809,7 +1709,7 @@
             });
             saveAllToStorage();
             renderApp();
-            showToast('Reunião agendada!', 'success');
+            
         }
 
         function completeMeeting(id) {
@@ -1819,7 +1719,7 @@
             if (!m.summary) m.summary = 'Reunião realizada com alinhamento concluído.';
             saveAllToStorage();
             renderApp();
-            showToast('Reunião marcada como concluída!', 'success');
+            
         }
 
         function deleteMeeting(id) {
@@ -1938,7 +1838,7 @@
 
             if (type === 'meeting') {
                 meetings.unshift({
-                    id: 'meet-' + Date.now(),
+                    id: 'meet-' + crypto.randomUUID(),
                     title,
                     date,
                     time,
@@ -1950,7 +1850,7 @@
                 });
             } else {
                 calendarEvents.unshift({
-                    id: 'cal-' + Date.now(),
+                    id: 'cal-' + crypto.randomUUID(),
                     title,
                     type,
                     date,
@@ -1971,7 +1871,7 @@
             saveAllToStorage();
             closeCalendarEventModal();
             renderApp();
-            showToast('Compromisso adicionado ao Calendário Geral!', 'success');
+            
         }
 
         function deleteCalendarItem(source, id) {
@@ -1983,7 +1883,6 @@
             }
             saveAllToStorage();
             renderApp();
-            showToast('Item removido do calendário.', 'info');
         }
 
         function calendarTypeLabel(type) {
@@ -2010,7 +1909,7 @@
                     </div>
                     ${item.notes ? `<p class="text-[11px] text-slate-300">${escapeHTML(item.notes)}</p>` : ''}
                     ${item.sector && item.sector !== 'all' ? `<p class="text-[10px] text-slate-400">${escapeHTML(getCompanyName(item.sector))}</p>` : ''}
-                    ${item.link ? `<a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold underline"><i data-lucide="external-link" class="w-3 h-3"></i>Abrir link / local</a>` : ''}
+                    ${item.link ? `<a href="${escapeHTML(safeLink(item.link))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold underline"><i data-lucide="external-link" class="w-3 h-3"></i>Abrir link / local</a>` : ''}
                 </div>`;
         }
 
@@ -2439,7 +2338,7 @@
                             ${lowestPerformer && ranking.length > 1 ? `
                                 <div class="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 flex flex-wrap items-center justify-between gap-2">
                                     <p class="text-xs font-bold text-rose-200">Fazer reunião de alinhamento com <strong>${escapeHTML(lowestPerformer.member.name)}</strong> para identificar por que bateu menos metas.</p>
-                                    <button type="button" onclick="scheduleAlignmentMeetingWith('${escapeHTML(lowestPerformer.member.name)}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Agendar Reunião</button>
+                                    <button type="button" onclick="scheduleAlignmentMeetingWith(${jsArg(lowestPerformer.member.name)})" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Agendar Reunião</button>
                                 </div>
                             ` : ''}
                         </div>
@@ -2468,7 +2367,7 @@
                             ${lowestCompany && companyStats.length > 1 ? `
                                 <div class="p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2">
                                     <p class="text-xs font-bold text-amber-200">Agendar reunião de alinhamento com <strong>${escapeHTML(lowestCompany.company.name)}</strong> para desenvolver estratégias novas.</p>
-                                    <button type="button" onclick="scheduleAlignmentMeetingWith('${escapeHTML(lowestCompany.company.name)}')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">Agendar Reunião Estratégica</button>
+                                    <button type="button" onclick="scheduleAlignmentMeetingWith(${jsArg(lowestCompany.company.name)})" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">Agendar Reunião Estratégica</button>
                                 </div>
                             ` : ''}
                         </div>
@@ -2492,7 +2391,7 @@
                                 <i data-lucide="user-plus" class="w-4 h-4 text-blue-400"></i>
                                 <span>Criar Novo Acesso de Líder ou Colaborador</span>
                             </h3>
-                            <p class="text-xs text-slate-400 mt-0.5">Cadastre o nome, PIN e vincule ao integrante da equipe para gerar o link individual.</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Cadastre o nome, uma senha individual e vincule ao integrante. Envie a senha separadamente do link.</p>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -2502,7 +2401,7 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] text-slate-400 mb-1">PIN / Senha *</label>
-                                <input type="text" id="new-acc-pin" required placeholder="Ex: 1234" class="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white">
+                                <input type="password" id="new-acc-pin" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="Mínimo 12 caracteres" class="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white">
                             </div>
                             <div>
                                 <label class="block text-[11px] text-slate-400 mb-1">Perfil</label>
@@ -2540,13 +2439,14 @@
                                                     ${acc.roleType === 'leader' ? 'Líder' : 'Colaborador'}
                                                 </span>
                                             </div>
-                                            <p class="text-[11px] text-slate-400 mt-0.5">PIN: <strong class="text-slate-200">${escapeHTML(acc.pin)}</strong> ${linked ? `• Perfil: ${escapeHTML(linked.name)}` : ''}</p>
+                                            <p class="text-[11px] text-slate-400 mt-0.5">${acc.needsReset ? "Senha pendente de redefinição" : "Senha protegida"} ${linked ? `• Perfil: ${escapeHTML(linked.name)}` : ''}</p>
                                         </div>
                                         <div class="flex items-center gap-1.5">
                                             <button type="button" onclick="generateAndCopyAccessLink('${acc.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold flex items-center gap-1">
                                                 <i data-lucide="link" class="w-3.5 h-3.5"></i>
                                                 <span>Link</span>
                                             </button>
+                                            ${(!isMaster || acc.id===activeAccountId) ? `<button type="button" onclick="resetAccessPassword('${acc.id}')" class="px-2 py-1.5 rounded-lg bg-slate-800 text-xs">Trocar senha</button>` : ''}
                                             ${!isMaster ? `
                                                 <button type="button" onclick="deleteAccessAccount('${acc.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/20 text-rose-400">
                                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -2575,8 +2475,10 @@
                 if (found) memberId = found.id;
             }
 
+            if(pin.length<12||pin.length>128){showToast('Use uma senha de 12 a 128 caracteres.','error');return;}
+            if(accounts.some(a=>normalizeText(a.name)===normalizeText(name))){showToast('Já existe um acesso com este nome.','error');return;}
             const newAcc = {
-                id: 'acc-' + Date.now(),
+                id: 'acc-' + crypto.randomUUID(),
                 name,
                 pin,
                 roleType,
@@ -2589,7 +2491,6 @@
             accounts.push(newAcc);
             saveAllToStorage();
             renderApp();
-            showToast(`Acesso criado para ${name}!`, 'success');
         }
 
         function deleteAccessAccount(id) {
@@ -2597,19 +2498,26 @@
             accounts = accounts.filter(a => a.id !== id);
             saveAllToStorage();
             renderApp();
-            showToast('Acesso removido.', 'info');
         }
 
         function generateAndCopyAccessLink(accId) {
-            const acc = accounts.find(a => a.id === accId);
-            if (!acc) return;
-            const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
-                acc,
-                blobId: cloudBlobId
-            }))));
-            const baseUrl = window.location.href.split('#')[0];
-            const shareUrl = `${baseUrl}#access=${payload}`;
-            copyTextFallback(shareUrl, `Link de acesso de ${acc.name} copiado! Envie no WhatsApp.`);
+            const acc=accounts.find(a=>a.id===accId);
+            if(!acc)return;
+            const url=new URL(window.location.href);
+            url.hash='';url.search='';url.searchParams.set('nome',acc.name);
+            copyTextFallback(url.href,'Link de acesso copiado. Envie a senha por meio separado.');
+        }
+        function resetAccessPassword(accId) {
+            if(!isLeaderAccount()||pendingSave)return;
+            const acc=accounts.find(a=>a.id===accId);if(!acc)return;
+            let oldPin='';
+            if(accId===activeAccountId){oldPin=prompt('Digite sua senha atual:')||'';if(!oldPin)return;}
+            const pin=prompt('Nova senha para '+acc.name+' (mínimo 12 caracteres):');
+            if(pin===null)return;
+            if(pin.length<12||pin.length>128){showToast('Use uma senha de 12 a 128 caracteres.','error');return;}
+            if(!confirm('Confirma a redefinição da senha de '+acc.name+'?'))return;
+            pendingSave={action:'password',mutationId:crypto.randomUUID(),targetId:accId,pin,oldPin};
+            void sendPendingSave();
         }
 
         // ==================== MODAIS DE TAREFA, EQUIPE E BACKUP ====================
@@ -2682,10 +2590,10 @@
             if (id) {
                 const idx = tasks.findIndex(t => t.id === id);
                 if (idx !== -1) tasks[idx] = { ...tasks[idx], ...data };
-                showToast('Tarefa atualizada!', 'success');
+                
             } else {
-                tasks.unshift({ id: 't-' + Date.now(), ...data });
-                showToast('Tarefa criada!', 'success');
+                tasks.unshift({ id: 't-' + crypto.randomUUID(), ...data });
+                
             }
             saveAllToStorage();
             closeTaskModal();
@@ -2723,7 +2631,7 @@
             const role = document.getElementById('member-role').value.trim();
             const sector = document.getElementById('member-sector').value;
             members.push({
-                id: 'm-' + Date.now(),
+                id: 'm-' + crypto.randomUUID(),
                 name,
                 role,
                 sector,
@@ -2736,7 +2644,6 @@
             saveAllToStorage();
             renderTeamListInModal();
             renderApp();
-            showToast(`${name} adicionado à equipe!`, 'success');
         }
 
         function removeTeamMember(id) {
@@ -2775,7 +2682,7 @@
         }
 
         function exportBackupJSON() {
-            const blob = new Blob([JSON.stringify(getSnapshotObject(), null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify({...getSnapshotObject(),accounts:accounts.map(({pin,...a})=>a)}, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2792,11 +2699,14 @@
             reader.onload = ev => {
                 try {
                     const data = JSON.parse(ev.target.result);
+                    if (!isLeaderAccount() || !confirm('Restaurar tarefas, metas e agenda do arquivo? Os acessos e as senhas atuais serão mantidos.')) return;
+                    data.accounts=accounts;
+                    if (!data.calendarEvents) data.calendarEvents=[];
                     if (applySnapshotObject(data)) {
                         saveAllToStorage();
                         closeBackupModal();
                         renderApp();
-                        showToast('Backup restaurado com sucesso!', 'success');
+                        
                     }
                 } catch (err) {
                     showToast('Arquivo de backup inválido.', 'error');
@@ -2807,6 +2717,7 @@
 
         // ==================== RENDERIZAÇÃO PRINCIPAL ====================
         function renderApp() {
+            if(!authToken)return;
             const container = document.getElementById('app-content');
             if (!container) return;
 
@@ -2829,52 +2740,24 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        function parseHashAccessConfig() {
-            try {
-                const hash = window.location.hash || '';
-                if (hash.startsWith('#access=')) {
-                    const encoded = hash.replace('#access=', '');
-                    const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
-                    if (decoded.blobId) {
-                        cloudBlobId = decoded.blobId;
-                        localStorage.setItem(CLOUD_BLOB_REGISTRY_KEY, cloudBlobId);
-                    }
-                    if (decoded.acc) {
-                        pendingAccessConfig = decoded.acc;
-                        const nameInput = document.getElementById('login-name-input');
-                        if (nameInput && decoded.acc.name) nameInput.value = decoded.acc.name;
-                    }
-                }
-            } catch (e) {}
-        }
-
         function initApp() {
-            loadFromLocalStorage();
-            parseHashAccessConfig();
-            applyAccountPermissionsToUI();
-            renderApp();
-            if (window.lucide) lucide.createIcons();
-
-            pullLatestFromCloud(true);
-
-            setInterval(() => {
-                const loginScreen = document.getElementById('link-login-screen');
-                if (loginScreen && !loginScreen.classList.contains('hidden')) return;
-                checkUpcomingCalendarNotifications();
-            }, 1000);
-
-            setInterval(() => {
-                const loginScreen = document.getElementById('link-login-screen');
-                if (loginScreen && !loginScreen.classList.contains('hidden')) return;
-                pullLatestFromCloud(true);
-            }, 12000);
-
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) {
-                    checkUpcomingCalendarNotifications();
-                    pullLatestFromCloud(true);
+            // O link somente preenche o nome: não autentica nem contém PIN.
+            try{
+                const name=new URL(window.location.href).searchParams.get('nome');
+                if(name)document.getElementById('login-name-input').value=name;
+                if(window.location.hash.startsWith('#access=')){
+                    const url=new URL(window.location.href);url.hash='';history.replaceState(null,'',url.href);
                 }
+            }catch{}
+            document.getElementById('app-content').addEventListener('input',e=>{
+                if(e.target.matches('input,textarea,select')&&!e.target.matches('input[oninput]'))e.target.dataset.draft='true';
             });
+            if(window.lucide)lucide.createIcons();
+            setInterval(()=>{if(authToken)checkUpcomingCalendarNotifications();},1000);
+            setInterval(()=>{void pullLatestFromCloud();},8000);
+            document.addEventListener('visibilitychange',()=>{if(!document.hidden)void pullLatestFromCloud();});
+            window.addEventListener('online',()=>{if(pendingSave)void sendPendingSave();else void pullLatestFromCloud();});
+            window.addEventListener('beforeunload',event=>{if(pendingSave){event.preventDefault();event.returnValue='';}});
         }
 
         if (document.readyState === 'loading') {
